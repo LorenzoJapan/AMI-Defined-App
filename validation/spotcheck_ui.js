@@ -1,14 +1,18 @@
 // Drives the REAL rendered UI (clicks, selects) for a sample of cases -- not
 // direct state injection -- to confirm the on-screen Result matches what the
 // direct classify() harness reported. Uses the untouched, shipped app file.
+//
+// Usage: node spotcheck_ui.js [cases.json] [comparison.json]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
+const CASES_PATH = process.argv[2] || 'cases.json';
+const COMPARISON_PATH = process.argv[3] || 'comparison.json';
 const APP_PATH = path.join(__dirname, '..', 'index.html');
-const cases = JSON.parse(fs.readFileSync('cases.json', 'utf8'));
+const cases = JSON.parse(fs.readFileSync(CASES_PATH, 'utf8'));
 const compById = {};
-for (const r of JSON.parse(fs.readFileSync('comparison.json', 'utf8'))) compById[r.case_id] = r;
+for (const r of JSON.parse(fs.readFileSync(COMPARISON_PATH, 'utf8'))) compById[r.case_id] = r;
 const ids = JSON.parse(fs.readFileSync('spotcheck_ids.json', 'utf8'));
 
 async function runCase(page, c) {

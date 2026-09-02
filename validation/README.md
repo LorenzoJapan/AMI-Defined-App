@@ -82,7 +82,8 @@ for r in rows:
 sample = [r['case_id'] for items in by_bucket.values() for r in random.sample(items, min(3, len(items)))]
 json.dump(sample, open('spotcheck_ids.json', 'w'))
 "
-node spotcheck_ui.js
+node spotcheck_ui.js                              # comparison.json (default)
+node spotcheck_ui.js cases.json comparison_by_category.json   # for generate_cases_by_category.py
 
 # 5. Build the deliverables
 python3 build_report_xlsx.py output.xlsx

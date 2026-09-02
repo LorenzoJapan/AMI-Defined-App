@@ -121,9 +121,17 @@ def classify_oracle(case):
     if pathology_found or rwma_positive:
         return {"category": "Primary MI", "bucket": "primary_mi"}
 
+    if obstructive:
+        # Obstructive CAD (>=70% angiographic, or >=50% flow-limiting) is a
+        # plausible Type 1 substrate on its own, even with no separately
+        # documented acute pathology or RWMA -- this is NOT MINOCA, which by
+        # definition requires non-obstructive coronary arteries.
+        return {"category": "Primary MI - Likely (obstructive CAD)", "bucket": "primary_mi"}
+
     if any_imaging_done:
-        # Imaging was done but showed neither an acute coronary pathology nor
-        # RWMA/viability loss -> MINOCA is the appropriate working diagnosis.
+        # Imaging was done but showed neither obstructive CAD, an acute
+        # coronary pathology, nor RWMA/viability loss -> MINOCA is the
+        # appropriate working diagnosis.
         return {"category": "Primary MI - consider MINOCA", "bucket": "primary_mi"}
 
     # No imaging at all: Type 1 MI can still be diagnosed clinically/on ECG/biomarkers,
