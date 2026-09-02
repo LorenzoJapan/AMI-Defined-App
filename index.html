@@ -702,7 +702,7 @@ var state = loadState();
 
 function loadState(){
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788364207");
+    var raw = localStorage.getItem("mi_navigator_state_b1788365509");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -714,7 +714,7 @@ function loadState(){
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788364207", JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem("mi_navigator_state_b1788365509", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
@@ -1090,6 +1090,23 @@ function classify(){
     } else {
       trail.push(assumedLine("Neither clinical history nor ECG shows ischemia — troponin elevation alone doesn't distinguish infarction from injury without imaging corroboration", "Fifth UDMI distinguishes myocardial injury from infarction — reassess symptoms, obtain imaging, or reconsider the differential"));
     }
+  }
+
+  /* No ischemic evidence of ANY kind (clinical, ECG, or imaging) — troponin
+     alone never establishes infarction on its own, per Fifth UDMI. Imaging
+     findings (obstructive CAD, RWMA, an identified acute coronary pathology)
+     count as ischemic evidence too, so this only fires when none of those
+     are present either. */
+  var primaryIschemicEvidence = histConfirmed || (state.ekg !== "none") || pathologyFound || rwma || obstructive;
+  if(!primaryIschemicEvidence){
+    if(anyImagingDone){
+      return finishClassify("Myocardial Injury", "Primary MI Excluded", "warning", trail,
+        ["Myocardial injury (troponin) is present, but no ischemic evidence was found — no supportive history, no ECG changes, and imaging did not show obstructive CAD, an acute coronary pathology, or RWMA/viability loss.",
+         "Determine the alternative etiology of the troponin elevation, or reassess for silent/atypical ischemia if clinical suspicion for a coronary event persists."]);
+    }
+    return finishClassify("Acute myocardial injury diagnosed", "Identify the ischemic driver", "warning", trail,
+      ["Troponin meets the injury criterion, but neither history nor ECG shows ischemia, and no alternative acute condition was identified — this establishes myocardial injury, not yet infarction.",
+       "Obtain coronary and/or anatomical imaging to look for an acute coronary substrate, or reassess symptoms/ECG if clinical suspicion for MI persists."]);
   }
 
   if(pathologyFound || rwma){

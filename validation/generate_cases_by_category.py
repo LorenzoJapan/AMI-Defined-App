@@ -118,10 +118,15 @@ for _ in range(19):
     cases.append(("primary_mi", base(hist, ekg, False, None, cm, ath, path, am, rwma)))
 
 # A3 (19): MINOCA working diagnosis -- imaging was done but showed neither an
-#          acute coronary pathology nor RWMA/viability loss.
+#          acute coronary pathology nor RWMA/viability loss. Requires SOME
+#          clinical or ECG ischemic evidence -- with none at all, a negative
+#          imaging workup is "Myocardial Injury / Primary MI Excluded"
+#          instead (that's Category E below), not MINOCA.
 for _ in range(19):
     hist = rng.random() < 0.5
     ekg = rng.choice(EKG_NON_STEMI)
+    if not hist and ekg == "none":
+        ekg = rng.choice(["ischemia", "qwaves"])
     cm, ath, path = rng.choice([coronary_not_done, coronary_clean_done,
                                  coronary_nonobstructive_no_pathology, coronary_obstructive_no_pathology])()
     am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative])()
@@ -130,9 +135,13 @@ for _ in range(19):
     cases.append(("primary_mi", base(hist, ekg, False, None, cm, ath, path, am, rwma)))
 
 # A4 (18): Likely -- clinical/ECG grounds alone, no imaging performed at all.
+# Requires SOME clinical or ECG evidence -- troponin with neither is
+# "Acute myocardial injury diagnosed" instead (Category E below), not MI.
 for _ in range(18):
     hist = rng.random() < 0.5
     ekg = rng.choice(EKG_NON_STEMI)
+    if not hist and ekg == "none":
+        ekg = rng.choice(["ischemia", "qwaves"])
     cases.append(("primary_mi", base(hist, ekg, False, None, "none", None, "none", "none", None)))
 
 

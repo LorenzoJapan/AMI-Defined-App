@@ -118,6 +118,15 @@ def classify_oracle(case):
     if ekg == "stemi":
         return {"category": "Primary MI", "bucket": "primary_mi"}
 
+    # Imaging evidence (an acute coronary pathology, RWMA, or obstructive CAD)
+    # counts as ischemic evidence too -- if none of clinical/ECG/imaging shows
+    # ischemia, troponin alone never establishes infarction on its own.
+    primary_ischemic_evidence = hist or ecg_ischemic or pathology_found or rwma_positive or obstructive
+    if not primary_ischemic_evidence:
+        if any_imaging_done:
+            return {"category": "Myocardial Injury - Primary MI Excluded", "bucket": "myocardial_injury_primary_excluded"}
+        return {"category": "Acute myocardial injury diagnosed", "bucket": "myocardial_injury"}
+
     if pathology_found or rwma_positive:
         return {"category": "Primary MI", "bucket": "primary_mi"}
 
