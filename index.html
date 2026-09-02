@@ -1,0 +1,1170 @@
+<title>Acute Myocardial Infarction Defined</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Clinician-facing Universal Definition of Myocardial Infarction (UDMI), Fifth edition (2026), Primary vs Secondary MI classification prototype.">
+<style>
+/* ============================================================
+   MI NAVIGATOR — DESIGN TOKENS
+   Calming, trust-inspiring clinical palette · Apple HIG type/spacing
+   ============================================================ */
+:root{
+  /* --- Color: light theme (default) --- */
+  --bg:            #F6FAF9;
+  --surface:       #FFFFFF;
+  --surface-alt:   #EAF3F1;
+  --text-primary:  #1C2624;
+  --text-secondary:#54635F;
+  --text-tertiary: #657570;
+  --primary:       #0F766E;
+  --primary-strong:#0B5A54;
+  --on-primary:    #FFFFFF;
+  --primary-tint:  #CFEFE9;
+  --success:       #0F6B33;
+  --success-tint:  #DCF3E4;
+  --warning:       #9A4508;
+  --warning-tint:  #FCEEDA;
+  --critical:      #B91C1C;
+  --critical-tint: #FBE2E2;
+  --border:        #DCE7E4;
+  --border-strong: #B8CCC7;
+  --shadow-sm: 0 1px 2px rgba(20,30,28,.06);
+  --shadow-md: 0 6px 20px rgba(20,30,28,.10);
+  --focus-ring: #0F766E;
+
+  /* --- Type --- */
+  --font: -apple-system, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "Menlo", Consolas, monospace;
+  --text-caption: 500 12px/16px var(--font);
+  --text-footnote: 400 13px/18px var(--font);
+  --text-body: 400 16px/23px var(--font);
+  --text-body-md: 400 17px/24px var(--font);
+  --text-headline: 600 20px/26px var(--font);
+  --text-title: 700 26px/32px var(--font);
+
+  /* --- Shape / spacing (4pt grid) --- */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px;
+  --touch-min: 44px;
+}
+
+/* --- Color: dark theme (system default when OS is dark, no explicit override) --- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:            #0E1716;
+    --surface:       #172321;
+    --surface-alt:   #1E2C29;
+    --text-primary:  #EAF3F1;
+    --text-secondary:#A9BFB9;
+    --text-tertiary: #8CA39D;
+    --primary:       #34D6C1;
+    --primary-strong:#7CE9DA;
+    --on-primary:    #06231F;
+    --primary-tint:  #123B36;
+    --success:       #4ADE80;
+    --success-tint:  #123522;
+    --warning:       #FBBF24;
+    --warning-tint:  #3A2A0C;
+    --critical:      #F98B8B;
+    --critical-tint: #3E1616;
+    --border:        #283A36;
+    --border-strong: #385049;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    --shadow-md: 0 8px 24px rgba(0,0,0,.45);
+    --focus-ring: #5EEAD4;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:            #0E1716;
+  --surface:       #172321;
+  --surface-alt:   #1E2C29;
+  --text-primary:  #EAF3F1;
+  --text-secondary:#A9BFB9;
+  --text-tertiary: #8CA39D;
+  --primary:       #34D6C1;
+  --primary-strong:#7CE9DA;
+  --on-primary:    #06231F;
+  --primary-tint:  #123B36;
+  --success:       #4ADE80;
+  --success-tint:  #123522;
+  --warning:       #FBBF24;
+  --warning-tint:  #3A2A0C;
+  --critical:      #F98B8B;
+  --critical-tint: #3E1616;
+  --border:        #283A36;
+  --border-strong: #385049;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+  --shadow-md: 0 8px 24px rgba(0,0,0,.45);
+  --focus-ring: #5EEAD4;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html,body{ height:100%; }
+body{
+  margin:0; background:var(--bg); color:var(--text-primary);
+  font:var(--text-body); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,h2,h3,p,ul,ol{ margin:0; }
+button{ font-family:inherit; }
+:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:8px; }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+/* ============================================================
+   LAYOUT — phone-first shell, scales up gracefully
+   ============================================================ */
+.app-shell{
+  max-width:480px; margin:0 auto; min-height:100vh;
+  background:var(--bg); display:flex; flex-direction:column;
+  position:relative;
+}
+@media (min-width:481px){
+  .app-shell{ min-height:100vh; box-shadow:var(--shadow-md); border-left:1px solid var(--border); border-right:1px solid var(--border); }
+}
+
+/* ============================================================
+   DEVICE FRAME — emulates an iPhone 13 Pro Max (or later) screen
+   whenever this is viewed on a desktop-class browser (mouse/trackpad
+   pointer), even in a narrower window — so testing the HTML file
+   locally always shows the phone mockup. Real phones and tablets
+   (touch/coarse pointer) still get the edge-to-edge mobile layout,
+   which is also what the artifact's own mobile view uses.
+   ============================================================ */
+.device-frame{ display:contents; }
+.device-island, .device-home-bar, .device-btn{ display:none; }
+@media (min-width:700px), (hover:hover) and (pointer:fine){
+  body{
+    background:var(--surface-alt); height:auto; min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    padding:48px clamp(8px, 4vw, 24px); overflow-x:auto;
+  }
+  .device-frame{
+    display:block; position:relative; width:460px; flex:none;
+    padding:16px 16px 34px; background:#0b0b0c; border-radius:64px;
+    box-shadow:0 40px 90px -24px rgba(0,0,0,.55), 0 0 0 2px rgba(255,255,255,.05) inset;
+  }
+  .device-frame .app-shell{
+    width:428px; max-width:428px; height:926px; min-height:0;
+    border-radius:46px; overflow-y:auto; overflow-x:hidden;
+    box-shadow:none; border:none; margin:0;
+    transform:translateZ(0); /* containing block for fixed children (nav/modal) so they stay pinned to this screen, not the browser window */
+    --frame-safe-top:52px; /* reserves room below the simulated dynamic island so it doesn't cover the topbar's content */
+    scrollbar-width:none; /* real iOS apps don't show a scrollbar track — keep the mockup honest */
+  }
+  .device-frame .app-shell::-webkit-scrollbar{ display:none; width:0; height:0; }
+  /* .bottom-nav is "fixed" relative to the transformed app-shell above, which
+     makes it scroll along with app-shell's own content instead of staying
+     glued to the screen's bottom edge — it would drift up over long content
+     (e.g. the Diagnostic Summary) and land mid-card. sticky, on a normal-flow
+     child of the scrolling app-shell, correctly re-pins it to the bottom on
+     every scroll position instead. */
+  .device-frame .bottom-nav{ position:sticky; }
+  .device-island{
+    display:block; position:absolute; top:26px; left:50%; transform:translateX(-50%);
+    width:126px; height:35px; background:#0b0b0c; border-radius:20px; z-index:80; pointer-events:none;
+  }
+  .device-home-bar{
+    display:block; position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+    width:134px; height:5px; background:rgba(255,255,255,.7); border-radius:3px; z-index:80; pointer-events:none;
+  }
+  .device-btn{ display:block; position:absolute; background:#0b0b0c; z-index:1; }
+  .device-btn.side-mute{ left:-3px; top:118px; width:3px; height:26px; border-radius:2px 0 0 2px; }
+  .device-btn.side-vol-up{ left:-3px; top:168px; width:3px; height:50px; border-radius:2px 0 0 2px; }
+  .device-btn.side-vol-down{ left:-3px; top:228px; width:3px; height:50px; border-radius:2px 0 0 2px; }
+  .device-btn.side-power{ right:-3px; top:190px; width:3px; height:78px; border-radius:0 2px 2px 0; }
+}
+
+.topbar{
+  position:sticky; top:0; z-index:30; background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:calc(var(--space-3) + max(env(safe-area-inset-top,0px), var(--frame-safe-top,0px))) var(--space-4) var(--space-3);
+}
+.topbar-row{ display:flex; align-items:center; gap:var(--space-3); }
+.brand{ display:flex; align-items:center; gap:var(--space-2); }
+.brand-mark{
+  width:32px; height:32px; border-radius:9px; background:var(--primary);
+  display:flex; align-items:center; justify-content:center; flex:none;
+}
+.brand-mark svg{ width:18px; height:18px; }
+.brand-name{ font:600 17px/21px var(--font); letter-spacing:-0.1px; }
+
+.status-strip{
+  display:flex; align-items:center; gap:var(--space-2);
+  padding:var(--space-2) var(--space-4); font:var(--text-caption); color:var(--text-secondary);
+  background:var(--surface-alt); border-bottom:1px solid var(--border);
+}
+.status-strip[hidden]{ display:none; }
+.status-dot{ width:8px; height:8px; border-radius:50%; background:var(--text-tertiary); flex:none; }
+.status-strip.tier-considered .status-dot,
+.status-strip.tier-likely .status-dot{ background:var(--warning); }
+.status-strip.tier-confirmed .status-dot{ background:var(--critical); }
+.status-strip.tier-excluded .status-dot{ background:var(--success); }
+
+/* STEMI persistent alert */
+.stemi-banner{
+  display:flex; gap:var(--space-3); align-items:flex-start;
+  background:var(--critical-tint); border-bottom:1px solid var(--critical);
+  padding:var(--space-3) var(--space-4); position:sticky; top:0; z-index:29;
+}
+.stemi-banner[hidden]{ display:none; }
+.stemi-banner .icon{ width:24px; height:24px; color:var(--critical); flex:none; margin-top:1px; }
+.stemi-banner strong{ display:block; font:var(--text-body-md); font-weight:700; color:var(--critical); }
+.stemi-banner span{ display:block; font:var(--text-footnote); color:var(--text-primary); margin-top:2px; }
+
+main{ flex:1; padding:var(--space-4) var(--space-4) calc(96px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; }
+.screen{ flex:1; display:flex; flex-direction:column; min-height:0; }
+.screen[hidden]{ display:none; }
+.screen-head{ margin-bottom:var(--space-5); }
+.eyebrow{ font:var(--text-caption); color:var(--primary-strong); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-1); }
+.screen-title{ font:var(--text-title); letter-spacing:-.3px; }
+.screen-sub{ font:var(--text-footnote); color:var(--text-secondary); margin-top:var(--space-2); }
+.screen-sub-sm{ font:400 12px/15px var(--font); margin-top:2px; }
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm); padding:var(--space-5); margin-bottom:var(--space-4);
+}
+.card-title{ font:700 22px/28px var(--font); margin-bottom:var(--space-1); }
+.card-note{ font:var(--text-footnote); color:var(--text-secondary); margin-bottom:var(--space-4); }
+
+/* Segmented control */
+.segmented{
+  display:flex; background:var(--surface-alt); border-radius:var(--radius-md);
+  padding:3px; gap:3px; border:1px solid var(--border);
+}
+.segmented button{
+  flex:1; min-height:32px; border:none; border-radius:calc(var(--radius-md) - 4px);
+  background:transparent; color:var(--text-secondary); font:600 11px/1.2 var(--font);
+  cursor:pointer; transition:background .15s ease, color .15s ease;
+}
+.segmented button[aria-pressed="true"]{ background:var(--primary); color:var(--on-primary); box-shadow:var(--shadow-sm); }
+.segmented-3 button{ padding:0 2px; }
+.segmented-4 button{ padding:0 1px; }
+.segmented .seg-critical[aria-pressed="true"]{ background:var(--critical); color:#fff; }
+
+/* ---- Compact "no-scroll" layout for the Diagnosis screen ---- */
+.screen-head-tight{ margin-bottom:7px; }
+.screen-title-sm{ font:700 21px/26px var(--font); letter-spacing:-.3px; }
+.card-tight{ padding:7px 12px; margin-bottom:3px; border-radius:var(--radius-md); }
+.card-title-sm{ font:700 16.5px/20px var(--font); margin-bottom:4px; display:flex; align-items:center; gap:5px; }
+.q-icon{ display:inline-flex; align-items:center; justify-content:center; flex:none; color:var(--primary-strong); }
+.q-icon svg{ width:100%; height:100%; }
+.card-title-sm .q-icon{ width:17px; height:17px; }
+.card-title .q-icon{ width:22px; height:22px; }
+.card-title{ display:flex; align-items:center; gap:7px; }
+.q-icon-md{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:18px; height:18px; color:var(--primary-strong); margin-right:2px; }
+.q-icon-md svg{ width:100%; height:100%; }
+.def-link{
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  width:15px; height:15px; margin-left:1px; color:var(--text-tertiary);
+  text-decoration:none; vertical-align:middle;
+}
+.def-link svg{ width:100%; height:100%; }
+.def-link:active{ opacity:.6; }
+.card-note-sm{ font:400 11px/14px var(--font); color:var(--text-secondary); margin:-3px 0 4px; }
+.check-row-tight{ padding:7px 10px; gap:10px; min-height:38px; }
+.check-row-tight .check-label{ font:400 12.5px/15px var(--font); }
+.check-row-tight .check-box{ width:18px; height:18px; margin-top:0; }
+.checklist-inset{ margin-top:6px; }
+.inset-block{ margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+
+/* Checklist (preliminary criteria confirmation) */
+.checklist{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:var(--space-2); }
+.check-row{
+  display:flex; align-items:flex-start; gap:var(--space-3); width:100%; text-align:left;
+  border:1.5px solid var(--border); background:var(--surface); border-radius:var(--radius-md);
+  padding:var(--space-3) var(--space-4); cursor:pointer; min-height:var(--touch-min);
+  transition:border-color .15s ease, background .15s ease, transform .1s ease;
+}
+.check-row:active{ transform:scale(.99); }
+.check-row[aria-pressed="true"]{ border-color:var(--primary); background:var(--primary-tint); }
+.check-box{
+  width:22px; height:22px; border-radius:7px; border:1.5px solid var(--border-strong); flex:none; margin-top:1px;
+  display:flex; align-items:center; justify-content:center; background:var(--surface);
+  transition:background .15s ease, border-color .15s ease;
+}
+.check-row[aria-pressed="true"] .check-box{ background:var(--primary); border-color:var(--primary); }
+.check-box svg{ width:13px; height:13px; color:var(--on-primary); opacity:0; transition:opacity .1s ease; }
+.check-row[aria-pressed="true"] .check-box svg{ opacity:1; }
+.check-label{ font:var(--text-footnote); color:var(--text-primary); }
+.check-row[aria-pressed="true"] .check-label{ color:var(--text-primary); }
+
+/* Banner / callouts */
+.callout{ display:flex; gap:var(--space-3); border-radius:var(--radius-md); padding:var(--space-4); margin-bottom:var(--space-4); }
+.callout svg{ width:18px; height:18px; flex:none; margin-top:2px; }
+.callout p{ font:var(--text-footnote); }
+.callout-info{ background:var(--surface-alt); color:var(--text-secondary); border:1px solid var(--border); }
+.callout-info svg{ color:var(--primary-strong); }
+.callout-warn{ background:var(--warning-tint); border:1px solid transparent; }
+.callout-warn svg{ color:var(--warning); }
+
+/* Buttons */
+.btn{
+  min-height:48px; padding:0 var(--space-6); border-radius:var(--radius-pill); border:none;
+  font:600 16px/1 var(--font); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .1s ease, background .15s ease, opacity .15s ease;
+}
+.btn:active{ transform:scale(.97); }
+.btn-primary{ background:var(--primary); color:var(--on-primary); box-shadow:var(--shadow-sm); }
+.btn-secondary{ background:var(--surface-alt); color:var(--primary-strong); border:1.5px solid var(--border); }
+.btn-ghost{ background:transparent; color:var(--text-secondary); }
+.btn-block{ width:100%; }
+.btn[disabled]{ opacity:.45; pointer-events:none; }
+
+/* Inputs */
+.text-input, select.text-input{
+  width:100%; min-height:34px; border-radius:var(--radius-sm);
+  border:1.5px solid var(--border); background:var(--surface); color:var(--text-primary);
+  padding:0 var(--space-3); font:500 14.5px/1.2 var(--font); appearance:none;
+}
+
+/* Bottom nav */
+.bottom-nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  max-width:480px; margin:0 auto;
+  background:var(--surface); border-top:1px solid var(--border);
+  display:flex; padding:6px var(--space-2) calc(6px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -2px 12px rgba(20,30,28,.06);
+}
+.nav-btn{
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:var(--touch-min); padding:6px 3px; border:none; background:transparent;
+  color:var(--text-tertiary); border-radius:12px; cursor:pointer;
+}
+.nav-btn svg{ width:22px; height:22px; flex:none; }
+.nav-btn span{ display:block; width:100%; font:600 10px/1.15 var(--font); text-align:center; white-space:normal; }
+.nav-btn[aria-current="true"]{ color:var(--primary-strong); }
+
+/* Result screen */
+.result-badge{
+  border-radius:var(--radius-lg); padding:var(--space-6) var(--space-5); text-align:center; margin-bottom:var(--space-4);
+  border:1.5px solid var(--border);
+}
+.result-badge .ric{ width:52px; height:52px; margin:0 auto var(--space-3); border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.result-badge .ric svg{ width:26px; height:26px; }
+.result-badge .rcat{ font:var(--text-title); letter-spacing:-.3px; }
+.result-badge .rtier{ display:inline-block; margin-top:var(--space-2); font:700 12.5px/1 var(--font); text-transform:uppercase; letter-spacing:.05em; padding:6px 14px; border-radius:var(--radius-pill); }
+.result-badge.tone-critical{ background:var(--critical-tint); }
+.result-badge.tone-critical .ric{ background:var(--critical); color:var(--on-primary); }
+.result-badge.tone-critical .rtier{ background:var(--critical); color:#fff; }
+.result-badge.tone-warning{ background:var(--warning-tint); }
+.result-badge.tone-warning .ric{ background:var(--warning); color:var(--on-primary); }
+.result-badge.tone-warning .rtier{ background:var(--warning); color:#fff; }
+.result-badge.tone-success{ background:var(--success-tint); }
+.result-badge.tone-success .ric{ background:var(--success); color:var(--on-primary); }
+.result-badge.tone-success .rtier{ background:var(--success); color:#fff; }
+.result-badge.tone-neutral{ background:var(--surface-alt); }
+.result-badge.tone-neutral .ric{ background:var(--text-tertiary); color:var(--surface); }
+.result-badge.tone-neutral .rtier{ background:var(--text-tertiary); color:var(--surface); }
+
+.trail{ list-style:none; padding:0; margin:0; }
+.trail li{ display:flex; gap:var(--space-3); padding:var(--space-3) 0; border-bottom:1px solid var(--border); }
+.trail li:last-child{ border-bottom:none; }
+.trail .tstate{ width:22px; height:22px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+.trail .tstate svg{ width:13px; height:13px; }
+.trail .tstate.met{ background:var(--success-tint); color:var(--success); }
+.trail .tstate.unmet{ background:var(--surface-alt); color:var(--text-tertiary); }
+.trail .tstate.assumed{ background:var(--primary-tint); color:var(--primary-strong); }
+.trail .ttext{ font:var(--text-footnote); color:var(--text-primary); }
+.trail .tsrc{ display:block; font:400 12px/16px var(--font); color:var(--text-tertiary); margin-top:2px; }
+.trail .tflag{ display:inline-block; margin-left:6px; font:700 10.5px/1 var(--font); text-transform:uppercase; letter-spacing:.04em; color:var(--primary-strong); background:var(--primary-tint); padding:2px 7px; border-radius:var(--radius-pill); vertical-align:1px; }
+
+.next-steps{ padding-left:var(--space-5); margin:0; }
+.next-steps li{ font:var(--text-footnote); color:var(--text-primary); margin-bottom:var(--space-2); }
+
+.code-pill{ display:inline-flex; align-items:center; gap:6px; background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 12px; font:600 13px/1 var(--font-mono); color:var(--primary-strong); }
+
+.disclaimer{ font:var(--text-caption); color:var(--text-tertiary); text-align:center; padding:var(--space-4) 0 var(--space-2); line-height:1.5; }
+.disclaimer-sm{ font-size:10.5px; line-height:1.3; padding:5px 4px 0; }
+.link-reset{
+  display:inline; width:auto; margin:0; padding:0; background:none; border:none;
+  font:600 13.5px/18px var(--font); color:var(--text-secondary); text-align:center;
+  text-decoration:underline; text-underline-offset:2px; cursor:pointer;
+}
+.link-reset:active{ opacity:.6; }
+.foot-links{ display:flex; align-items:center; justify-content:center; gap:7px; padding:2px 0 0; }
+.foot-sep{ color:var(--text-tertiary); font-size:13.5px; line-height:18px; }
+main.main-tight{ padding-top:7px; padding-bottom:calc(74px + env(safe-area-inset-bottom,0px)); }
+
+/* About / disclaimer modal */
+.modal-overlay{
+  position:fixed; inset:0; z-index:60; background:rgba(10,16,15,.5);
+  display:flex; align-items:flex-end; justify-content:center;
+  padding:0; max-width:none;
+}
+.modal-sheet{
+  width:100%; max-width:480px; max-height:82vh; overflow-y:auto;
+  background:var(--surface); border-radius:20px 20px 0 0; box-shadow:var(--shadow-md);
+  padding:var(--space-5) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom,0px));
+}
+.modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-3); }
+.modal-title{ font:var(--text-headline); }
+.modal-close{
+  background:var(--surface-alt); border:none; border-radius:50%; width:32px; height:32px;
+  display:flex; align-items:center; justify-content:center; color:var(--text-secondary); cursor:pointer; flex:none;
+}
+.modal-close svg{ width:16px; height:16px; }
+.modal-body p{ font:var(--text-footnote); color:var(--text-primary); margin:0 0 var(--space-3); }
+.modal-sheet-sm{ border-radius:20px; margin:0 var(--space-4) var(--space-6); }
+.modal-actions{ display:flex; gap:10px; }
+.modal-actions .btn{ flex:1; min-height:48px; }
+.modal-body p:last-child{ margin-bottom:0; }
+.modal-credit{ font:600 12.5px/18px var(--font); color:var(--text-secondary); margin-top:var(--space-4); padding-top:var(--space-3); border-top:1px solid var(--border); }
+
+/* ============================================================
+   PRINT — a fixed bottom nav bar has no meaning on paper, and if
+   left in place it "freezes" at its on-screen position and lands
+   in the middle of whichever page it prints on, interrupting
+   the reasoning trail before it reaches "Suggested next steps".
+   The device-frame mockup's fixed 926px height would also clip
+   the printed output to one screen's worth of content, so both
+   are unwound to a normal, fully-flowing document for print.
+   ============================================================ */
+@media print{
+  body{ background:#fff !important; padding:0 !important; display:block !important; height:auto !important; }
+  .device-frame{ display:contents !important; }
+  .device-island, .device-home-bar, .device-btn{ display:none !important; }
+  .app-shell{
+    width:auto !important; max-width:none !important; height:auto !important; min-height:0 !important;
+    overflow:visible !important; box-shadow:none !important; border:none !important; transform:none !important;
+  }
+  .bottom-nav, .foot-links, #findings-continue, .nav-actions, #result-restart, #result-export,
+  .status-strip, .def-link, .modal-overlay{ display:none !important; }
+  main{ padding:0 !important; }
+  .screen[hidden]{ display:none !important; }
+  .screen{ display:block !important; }
+  .card, .stemi-banner{ break-inside:avoid; }
+}
+</style>
+
+<div class="device-frame" id="device-frame">
+  <div class="device-island" aria-hidden="true"></div>
+  <div class="device-btn side-mute" aria-hidden="true"></div>
+  <div class="device-btn side-vol-up" aria-hidden="true"></div>
+  <div class="device-btn side-vol-down" aria-hidden="true"></div>
+  <div class="device-btn side-power" aria-hidden="true"></div>
+
+<div class="app-shell" id="app">
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+        </span>
+        <span class="brand-name">Acute Myocardial Infarction Defined</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stemi-banner" id="stemi-banner" hidden role="alert">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <div>
+      <strong>Clear STEMI pattern selected</strong>
+      <span>Correlate clinically and follow your institution's STEMI/reperfusion protocol now — do not wait to complete this assessment.</span>
+    </div>
+  </div>
+
+  <div class="status-strip" id="status-strip" hidden>
+    <span class="status-dot" aria-hidden="true"></span>
+    <span id="status-strip-text">Working impression will appear here as you enter data</span>
+  </div>
+
+  <main id="app-main">
+    <!-- SCREEN: FINDINGS -->
+    <section class="screen screen-tight" id="screen-findings" data-screen="findings">
+      <div class="screen-head screen-head-tight">
+        <div class="eyebrow">Step 1 of 2</div>
+        <h1 class="screen-title-sm">Diagnosis</h1>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 011 1v1h1.5A1.5 1.5 0 0119 6.5v14A1.5 1.5 0 0117.5 22h-11A1.5 1.5 0 015 20.5v-14A1.5 1.5 0 016.5 5H8V4a1 1 0 011-1z"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span>Clinical history c/w ACS/USA or AMI?</div>
+        <div class="segmented" role="group" aria-label="Clinical history consistent with ACS/USA or AMI">
+          <button type="button" data-hist="no" aria-pressed="false">No</button>
+          <button type="button" data-hist="yes" aria-pressed="false">Yes</button>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s6.5 7.6 6.5 12a6.5 6.5 0 01-13 0c0-4.4 6.5-12 6.5-12z"/></svg></span>Serial troponins c/w acute myocardial injury?<a class="def-link" href="https://pubmed.ncbi.nlm.nih.gov/30154043/" target="_blank" rel="noopener noreferrer" title="What counts as myocardial injury? (opens definition in a new tab)" aria-label="What counts as myocardial injury? Opens definition in a new tab."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></svg></a></div>
+        <div class="segmented" role="group" aria-label="Serial troponins consistent with acute myocardial injury">
+          <button type="button" data-trop="no" aria-pressed="false">No</button>
+          <button type="button" data-trop="yes" aria-pressed="false">Yes</button>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></span>ECG findings of infarction or ischemia?</div>
+        <div class="segmented segmented-4" role="group" aria-label="ECG findings of infarction or ischemia">
+          <button type="button" class="seg-critical" data-ekg="stemi" aria-pressed="false">STEMI</button>
+          <button type="button" data-ekg="ischemia" aria-pressed="false">Ischemia</button>
+          <button type="button" data-ekg="qwaves" aria-pressed="false">Q waves</button>
+          <button type="button" data-ekg="none" aria-pressed="false">None</button>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg></span>Acute condition/s c/w myocardial demand-related ischemia?</div>
+        <div class="segmented" role="group" aria-label="Acute condition contributing to demand-related ischemia">
+          <button type="button" data-alt="no" aria-pressed="false">No</button>
+          <button type="button" data-alt="yes" aria-pressed="false">Yes</button>
+        </div>
+
+        <div id="cad-card" hidden class="inset-block">
+          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg></span>Known coronary artery disease?</div>
+          <div class="segmented" role="group" aria-label="Known coronary artery disease">
+            <button type="button" data-cad="no" aria-pressed="false">No</button>
+            <button type="button" data-cad="yes" aria-pressed="false">Yes</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="findings-continue" disabled style="margin-top:auto;">Continue to imaging</button>
+
+      <p class="disclaimer disclaimer-sm">Decision support only — not a substitute for clinical judgment. No patient-identifying information is stored or transmitted.</p>
+      <div class="foot-links">
+        <button type="button" class="link-reset" id="findings-reset">Start new or edit current</button>
+        <span class="foot-sep" aria-hidden="true">·</span>
+        <button type="button" class="link-reset" id="about-open">About</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: IMAGING -->
+    <section class="screen" id="screen-imaging" data-screen="imaging" hidden>
+      <div class="screen-head screen-head-tight">
+        <div class="eyebrow">Step 2 of 2 · Optional</div>
+        <h1 class="screen-title-sm">Coronary &amp; Anatomical Evaluation</h1>
+        <p class="screen-sub screen-sub-sm">Coronary and anatomical evaluation are tracked independently — record whichever test(s) were actually done for each, whether that's the same study or two different ones.</p>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span>Coronary evaluation</div>
+        <div class="card-note-sm">Direct visualization of the coronary arteries.</div>
+        <select class="text-input" id="img-coronary-modality">
+          <option value="none">Not performed / not available</option>
+          <option value="angiography">Invasive coronary angiography</option>
+          <option value="ccta">Coronary CT angiography</option>
+        </select>
+        <div id="img-coronary-fields" hidden>
+          <div style="height:5px;"></div>
+          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span>Coronary atherosclerosis?</div>
+          <div class="card-note-sm">Obstructive = ≥70% angiographic stenosis, or ≥50% flow-limiting (FFR/iFR/RFR).</div>
+          <div class="segmented segmented-3" role="group" aria-label="Coronary atherosclerosis">
+            <button type="button" data-athero="none" aria-pressed="false">None</button>
+            <button type="button" data-athero="nonobstructive" aria-pressed="false">Non-obstructive</button>
+            <button type="button" data-athero="obstructive" aria-pressed="false">Obstructive</button>
+          </div>
+          <div id="img-pathology-block" hidden>
+            <div style="height:5px;"></div>
+            <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Acute coronary pathology identified?</div>
+            <select class="text-input" id="img-acute-pathology">
+              <option value="none">None identified</option>
+              <option value="atherothrombosis">Atherothrombosis</option>
+              <option value="scad">Spontaneous coronary artery dissection (SCAD)</option>
+              <option value="vasospasm">Epicardial coronary vasospasm</option>
+              <option value="embolism">Coronary embolism</option>
+              <option value="restenosis_gt30">Restenosis (&gt;30 days post-procedure)</option>
+              <option value="stent_thrombosis_gt30">Stent thrombosis (&gt;30 days post-procedure)</option>
+              <option value="graft_failure_gt30">Graft failure (&gt;30 days post-procedure)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Anatomical evaluation</div>
+        <div class="card-note-sm">Myocardial wall motion and viability — not the coronary arteries themselves.</div>
+        <select class="text-input" id="img-anatomical-modality">
+          <option value="none">Not performed / not available</option>
+          <option value="echo">Echocardiography</option>
+          <option value="cmr">Cardiac MRI</option>
+          <option value="nuclear">Nuclear (SPECT/PET)</option>
+        </select>
+        <div id="img-anatomical-fields" hidden>
+          <div style="height:5px;"></div>
+          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg></span>New RWMA or loss of viable myocardium?</div>
+          <div class="card-note-sm">New or presumed-new regional wall motion abnormality, in an ischemic pattern.</div>
+          <div class="segmented" role="group" aria-label="New RWMA">
+            <button type="button" data-rwma="no" aria-pressed="false">No</button>
+            <button type="button" data-rwma="yes" aria-pressed="false">Yes</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions" style="display:flex; gap:12px; margin-top:auto; padding-top:4px;">
+        <button class="btn btn-secondary" id="img-back">Back</button>
+        <button class="btn btn-primary btn-block" id="img-continue">See impression</button>
+      </div>
+      <div class="foot-links">
+        <button type="button" class="link-reset" id="imaging-reset">Start new or edit current</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: RESULT -->
+    <section class="screen" id="screen-result" data-screen="result" hidden>
+      <div class="screen-head">
+        <div class="eyebrow">Structured impression</div>
+        <h1 class="screen-title">Diagnostic Summary</h1>
+      </div>
+
+      <div class="result-badge tone-neutral" id="result-badge">
+        <div class="ric" id="result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div class="rcat" id="result-category">Select ECG pattern to begin</div>
+        <div class="rtier" id="result-tier">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Reasoning trail</div>
+        <div class="card-note">Every line traces to a specific input and its source in the Universal Definition of Myocardial Infarction (UDMI), Fifth edition. Lines marked <span class="tflag">assumed</span> reflect what you told the app to treat as already established, not something it verified itself.</div>
+        <ul class="trail" id="result-trail"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Suggested next steps</div>
+        <ul class="next-steps" id="result-next"></ul>
+      </div>
+
+      <button class="btn btn-secondary btn-block" id="result-export">Copy structured summary</button>
+      <button class="btn btn-ghost btn-block" id="result-restart" style="margin-top:8px;">Start a new assessment</button>
+
+      <p class="disclaimer">This output is decision support only — it aids, and does not replace, your clinical judgment. It is not a directive to act and does not itself activate any protocol.</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Assessment steps">
+    <button class="nav-btn" data-nav="findings" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><span>Diagnosis</span></button>
+    <button class="nav-btn" data-nav="imaging"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>Coronary &amp; Anatomical Evaluation</span></button>
+    <button class="nav-btn" data-nav="result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Diagnostic Summary</span></button>
+  </nav>
+
+  <div class="modal-overlay" id="about-overlay" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="modal-head">
+        <div class="modal-title" id="about-title">About this app</div>
+        <button type="button" class="modal-close" id="about-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Acute Myocardial Infarction Defined is a clinical decision-support tool that walks through the Universal Definition of Myocardial Infarction (UDMI) — Fifth edition (2026) — to help classify a case as Primary MI, Secondary MI, or not yet established, with a full, source-cited reasoning trail behind every result.</p>
+        <p><strong>Medical disclaimer:</strong> This app is intended for use by licensed clinicians as a decision-support aid only. It does not provide medical advice, diagnosis, or treatment, and must not be used as a substitute for independent clinical judgment, professional training, or consultation with a qualified healthcare provider. It has not been reviewed, cleared, or approved by the FDA or any other regulatory body and is not a certified medical device. Always use your own clinical judgment, and consult a physician or other qualified health provider with any questions about a patient's condition or care.</p>
+        <p>No patient-identifying information is stored or transmitted — all data entered stays on this device only.</p>
+        <p><strong>Source:</strong> Fifth Universal Definition of Myocardial Infarction (2026) — an ESC/ACC/AHA/WHF expert consensus document, co-published in the Journal of the American College of Cardiology (JACC), European Heart Journal, Circulation, and Global Heart.</p>
+        <div class="modal-credit">Developed by MDGadgetz LLC.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirm-overlay" hidden>
+    <div class="modal-sheet modal-sheet-sm" role="alertdialog" aria-modal="true" aria-label="Confirm" aria-describedby="confirm-message">
+      <div class="modal-body">
+        <p id="confirm-message" style="margin-bottom:var(--space-4);"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="confirm-ok">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="device-home-bar" aria-hidden="true"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   STATE
+   ============================================================ */
+var DEFAULT_STATE = {
+  criteria:{history:null, troponin:null},  // null (unanswered) | true | false
+  ekg:null,            // 'stemi' | 'ischemia' | 'qwaves' | 'none'
+  altCondition:null,   // true | false
+  knownCAD:null,        // true | false
+  imaging:{coronaryModality:"none", pathology:"none", atherosclerosis:null, anatomicalModality:"none", rwma:null}
+};
+
+var state = loadState();
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem("mi_navigator_state_b1788317996");
+    if(raw){
+      var parsed = JSON.parse(raw);
+      var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      merged.criteria = Object.assign({}, DEFAULT_STATE.criteria, parsed.criteria);
+      merged.imaging = Object.assign({}, DEFAULT_STATE.imaging, parsed.imaging);
+      return merged;
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function saveState(){
+  try{ localStorage.setItem("mi_navigator_state_b1788317996", JSON.stringify(state)); }catch(e){}
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+var SCREENS = ["findings","imaging","result"];
+
+function goTo(screen){
+  SCREENS.forEach(function(s){
+    var el = document.getElementById("screen-"+s);
+    if(el) el.hidden = (s !== screen);
+  });
+  document.querySelectorAll(".nav-btn").forEach(function(btn){
+    btn.setAttribute("aria-current", btn.getAttribute("data-nav") === screen ? "true" : "false");
+  });
+  document.getElementById("app-main").classList.toggle("main-tight", screen === "findings");
+  window.scrollTo(0,0);
+  var shell = document.getElementById("app");
+  if(shell) shell.scrollTop = 0;
+  if(screen === "result") renderResult();
+}
+
+document.querySelectorAll(".nav-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){ goTo(btn.getAttribute("data-nav")); });
+});
+document.getElementById("findings-continue").addEventListener("click", function(){ goTo("imaging"); });
+document.getElementById("img-back").addEventListener("click", function(){ goTo("findings"); });
+document.getElementById("img-continue").addEventListener("click", function(){ goTo("result"); });
+
+/* Custom in-page confirm dialog — replaces window.confirm(), which some
+   embedded/iframe contexts (e.g. the published Artifact preview) can block
+   or silently no-op, leaving reset/restart buttons appearing to do nothing. */
+/* In the desktop iPhone-frame mockup, app-shell scrolls internally — a modal
+   opened while scrolled down would otherwise render offset from (rather than
+   covering) whatever's currently visible, since the overlay is positioned
+   relative to app-shell's un-scrolled top. Scrolling back to the top first
+   keeps the overlay correctly covering the visible screen either way. */
+function scrollShellToTop(){
+  var shell = document.getElementById("app");
+  if(shell) shell.scrollTop = 0;
+}
+var confirmCallback = null;
+var confirmCancelCallback = null;
+function askConfirm(message, onConfirm, okLabel, cancelLabel, onCancel){
+  document.getElementById("confirm-message").textContent = message;
+  document.getElementById("confirm-ok").textContent = okLabel || "Continue";
+  document.getElementById("confirm-cancel").textContent = cancelLabel || "Cancel";
+  confirmCallback = onConfirm;
+  confirmCancelCallback = onCancel || null;
+  scrollShellToTop();
+  document.getElementById("confirm-overlay").hidden = false;
+}
+function closeConfirm(){
+  document.getElementById("confirm-overlay").hidden = true;
+  confirmCallback = null;
+  confirmCancelCallback = null;
+}
+document.getElementById("confirm-ok").addEventListener("click", function(){
+  var cb = confirmCallback;
+  closeConfirm();
+  if(cb) cb();
+});
+document.getElementById("confirm-cancel").addEventListener("click", function(){
+  var cb = confirmCancelCallback;
+  closeConfirm();
+  if(cb) cb();
+});
+document.getElementById("confirm-overlay").addEventListener("click", function(e){
+  if(e.target.id === "confirm-overlay") closeConfirm();
+});
+
+document.getElementById("result-restart").addEventListener("click", function(){
+  askConfirm(
+    "Start a new assessment, or go back and edit your current answers?",
+    function(){
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); renderAll(); goTo("findings");
+    },
+    "Start new",
+    "Edit current",
+    function(){ goTo("findings"); }
+  );
+});
+function resetAssessment(){
+  askConfirm(
+    "Start a new assessment, or keep editing your current answers?",
+    function(){
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); renderAll(); goTo("findings");
+    },
+    "Start new",
+    "Edit current"
+  );
+}
+document.getElementById("findings-reset").addEventListener("click", resetAssessment);
+document.getElementById("imaging-reset").addEventListener("click", resetAssessment);
+
+function openAbout(){ scrollShellToTop(); document.getElementById("about-overlay").hidden = false; }
+function closeAbout(){ document.getElementById("about-overlay").hidden = true; }
+document.getElementById("about-open").addEventListener("click", openAbout);
+document.getElementById("about-close").addEventListener("click", closeAbout);
+document.getElementById("about-overlay").addEventListener("click", function(e){
+  if(e.target.id === "about-overlay") closeAbout();
+});
+
+/* ============================================================
+   SCREEN: FINDINGS
+   ============================================================ */
+document.querySelectorAll("[data-hist]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.criteria.history = b.getAttribute("data-hist") === "yes"; saveState(); renderFindings();
+  });
+});
+document.querySelectorAll("[data-trop]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.criteria.troponin = b.getAttribute("data-trop") === "yes"; saveState(); renderFindings();
+  });
+});
+document.querySelectorAll("[data-ekg]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.ekg = b.getAttribute("data-ekg"); saveState(); renderFindings(); checkStemi();
+  });
+});
+document.querySelectorAll("[data-alt]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.altCondition = b.getAttribute("data-alt") === "yes";
+    if(!state.altCondition) state.knownCAD = null;
+    saveState(); renderFindings();
+  });
+});
+document.querySelectorAll("[data-cad]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.knownCAD = b.getAttribute("data-cad") === "yes"; saveState(); renderFindings();
+  });
+});
+
+function renderFindings(){
+  document.querySelectorAll("[data-hist]").forEach(function(b){
+    var v = b.getAttribute("data-hist") === "yes";
+    b.setAttribute("aria-pressed", state.criteria.history === v ? "true" : "false");
+  });
+  document.querySelectorAll("[data-trop]").forEach(function(b){
+    var v = b.getAttribute("data-trop") === "yes";
+    b.setAttribute("aria-pressed", state.criteria.troponin === v ? "true" : "false");
+  });
+  document.querySelectorAll("[data-ekg]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-ekg") === state.ekg ? "true" : "false");
+  });
+  document.querySelectorAll("[data-alt]").forEach(function(b){
+    var v = b.getAttribute("data-alt") === "yes";
+    b.setAttribute("aria-pressed", state.altCondition === v ? "true" : "false");
+  });
+  document.querySelectorAll("[data-cad]").forEach(function(b){
+    var v = b.getAttribute("data-cad") === "yes";
+    b.setAttribute("aria-pressed", state.knownCAD === v ? "true" : "false");
+  });
+  document.getElementById("cad-card").hidden = !(state.altCondition === true);
+  document.getElementById("findings-continue").disabled = !(
+    state.criteria.history !== null && state.criteria.troponin !== null &&
+    state.ekg !== null && state.altCondition !== null
+  );
+  updateStatusStrip();
+}
+
+function checkStemi(){
+  document.getElementById("stemi-banner").hidden = !(state.ekg === "stemi");
+  updateStatusStrip();
+}
+
+/* ============================================================
+   SCREEN: IMAGING
+   ============================================================ */
+/* Coronary evaluation (angiography/CCTA) and anatomical evaluation
+   (echo/CMR/nuclear) are tracked independently, since a patient may get
+   either one, both from the same study, or each from a different one. */
+document.getElementById("img-coronary-modality").addEventListener("change", function(e){
+  state.imaging.coronaryModality = e.target.value;
+  if(state.imaging.coronaryModality === "none"){
+    state.imaging.pathology = "none"; state.imaging.atherosclerosis = null;
+  }
+  saveState(); renderImaging();
+});
+document.getElementById("img-anatomical-modality").addEventListener("change", function(e){
+  state.imaging.anatomicalModality = e.target.value;
+  if(state.imaging.anatomicalModality === "none"){ state.imaging.rwma = null; }
+  saveState(); renderImaging();
+});
+document.getElementById("img-acute-pathology").addEventListener("change", function(e){
+  state.imaging.pathology = e.target.value; saveState();
+});
+document.querySelectorAll("[data-athero]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.imaging.atherosclerosis = b.getAttribute("data-athero");
+    if(state.imaging.atherosclerosis === "none"){ state.imaging.pathology = "none"; }
+    saveState();
+    document.querySelectorAll("[data-athero]").forEach(function(bb){ bb.setAttribute("aria-pressed", bb===b?"true":"false"); });
+    renderImaging();
+  });
+});
+document.querySelectorAll("[data-rwma]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.imaging.rwma = b.getAttribute("data-rwma")==="yes"; saveState();
+    document.querySelectorAll("[data-rwma]").forEach(function(bb){ bb.setAttribute("aria-pressed", bb===b?"true":"false"); });
+  });
+});
+function renderImaging(){
+  document.getElementById("img-coronary-modality").value = state.imaging.coronaryModality;
+  document.getElementById("img-anatomical-modality").value = state.imaging.anatomicalModality;
+  document.getElementById("img-coronary-fields").hidden = state.imaging.coronaryModality === "none";
+  document.getElementById("img-anatomical-fields").hidden = state.imaging.anatomicalModality === "none";
+  document.getElementById("img-acute-pathology").value = state.imaging.pathology;
+  document.getElementById("img-pathology-block").hidden = !(state.imaging.atherosclerosis === "nonobstructive" || state.imaging.atherosclerosis === "obstructive");
+  document.querySelectorAll("[data-athero]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-athero") === state.imaging.atherosclerosis ? "true":"false");
+  });
+  document.querySelectorAll("[data-rwma]").forEach(function(b){
+    var v = b.getAttribute("data-rwma")==="yes";
+    b.setAttribute("aria-pressed", state.imaging.rwma === v ? "true":"false");
+  });
+}
+
+/* ============================================================
+   STATUS STRIP
+   ============================================================ */
+function updateStatusStrip(){
+  var strip = document.getElementById("status-strip");
+  var text = document.getElementById("status-strip-text");
+  if(state.criteria.history === null || state.criteria.troponin === null || !state.ekg){ strip.hidden = true; return; }
+  var r = classify();
+  strip.hidden = false;
+  strip.className = "status-strip tier-"+(r.tierClass);
+  text.textContent = "Provisional: "+r.category+" — "+r.tier;
+}
+
+/* ============================================================
+   CLASSIFICATION LOGIC (Fifth UDMI Box 3 / Box 4, simplified —
+   acute myocardial injury and a supportive history are treated
+   as already established by the ordering clinician before this
+   tool is opened)
+   ============================================================ */
+function icon(name){
+  var icons = {
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    dot:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>',
+    alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>'
+  };
+  return icons[name] || "";
+}
+function assumedLine(text, src){ return {state:"assumed", text:text, src:src}; }
+function metLine(met, text, src){ return {state:met?"met":"unmet", text:text, src:src}; }
+
+function finishClassify(category, tier, tone, trail, next){
+  var tierClass = "neutral";
+  if(/confirmed/i.test(tier)) tierClass = "confirmed";
+  else if(/likely|considered/i.test(tier)) tierClass = "likely";
+  else if(/excluded/i.test(category)||/excluded/i.test(tier)) tierClass = "excluded";
+  return {category:category, tier:tier, tone:tone, trail:trail, next:next, tierClass:tierClass};
+}
+
+function classify(){
+  var trail = [];
+
+  if(state.criteria.history === null){
+    return finishClassify("Answer clinical history to begin", "—", "neutral", trail, []);
+  }
+  var histConfirmed = state.criteria.history === true;
+  trail.push(metLine(histConfirmed, "Clinical presentation of an acute ischemic syndrome (ACS/USA or AMI)", "Fifth UDMI, Box 3/4"));
+
+  if(state.criteria.troponin === null){
+    return finishClassify("Answer troponin to continue", "—", "neutral", trail, []);
+  }
+  var tropConfirmed = state.criteria.troponin === true;
+  trail.push(metLine(tropConfirmed, "Acute myocardial injury — serial troponin above the sex-specific 99th-percentile URL, with a rise and/or fall pattern", "Fifth UDMI §5"));
+
+  if(!state.ekg){
+    return finishClassify("Select ECG pattern to continue", "—", "neutral", trail, []);
+  }
+  if(state.ekg === "stemi"){
+    trail.push(metLine(true, "Clear STEMI pattern on ECG", "Fifth UDMI §13, Table 5"));
+  } else if(state.ekg === "ischemia"){
+    trail.push(metLine(true, "New ischemic ECG changes (transient ST-elevation, ST-depression, or T-wave inversion)", "Fifth UDMI, Table 5"));
+  } else if(state.ekg === "qwaves"){
+    trail.push(metLine(true, "New pathological Q waves", "Fifth UDMI, Table 5"));
+  } else {
+    trail.push(metLine(false, "No ischemic ECG changes or pathological Q waves identified", "Fifth UDMI, Box 3/4"));
+  }
+
+  if(!tropConfirmed){
+    if(!histConfirmed && state.ekg === "none"){
+      return finishClassify("Not acute myocardial infarction or injury", "No evidence of ischemia or injury on this data", "success", trail,
+        ["Troponin does not meet the injury criterion, and neither history nor ECG shows ischemia — acute MI and myocardial injury are both unlikely on this data.",
+         "Reassess for a non-cardiac cause of symptoms, or repeat troponin/ECG if clinical suspicion remains."]);
+    }
+    return finishClassify("Troponin criterion not met", "Reassess before proceeding", "success", trail,
+      ["Serial troponin does not show a rise/fall pattern above the 99th-percentile URL on this data — the biomarker (injury) criterion for MI is not established."]);
+  }
+
+  if(state.altCondition === null){
+    if(!histConfirmed && state.ekg === "none"){
+      return finishClassify("Acute myocardial injury diagnosed", "Identify the demand-ischemia driver", "warning", trail,
+        ["Troponin meets the injury criterion, but neither history nor ECG shows ischemia — this establishes myocardial injury, not yet infarction.",
+         "Focus now on drivers of acute myocardial demand-related ischemia (e.g. anemia, hypotension/shock, tachy- or bradyarrhythmia, hypoxemia, severe hypertension, sepsis) to determine whether this is a Secondary (Type 2) MI.",
+         "Answer the remaining question above to continue."]);
+    }
+    return finishClassify("Diagnosis incomplete", "Answer the remaining question to continue", "neutral", trail, []);
+  }
+
+  var pathologyFound = state.imaging.pathology && state.imaging.pathology !== "none";
+  var athero = state.imaging.atherosclerosis;   // null | 'none' | 'nonobstructive' | 'obstructive'
+  var obstructive = athero === "obstructive";
+  var nonobstructive = athero === "nonobstructive";
+  var rwma = state.imaging.rwma === true;
+  var anyImagingDone = (state.imaging.coronaryModality !== "none") || (state.imaging.anatomicalModality !== "none");
+
+  /* ---------- SECONDARY MI PATHWAY ---------- */
+  if(state.altCondition){
+    trail.push(metLine(true, "Alternative acute condition present, capable of O₂ supply–demand imbalance", "Fifth UDMI, Box 4"));
+    var upgrade = state.knownCAD === true;
+    trail.push(metLine(upgrade, "Known CAD, or strong clinical suspicion from extent of ECG ischemia/troponin elevation", "Fifth UDMI, Box 4"));
+
+    if(pathologyFound){
+      trail.push(metLine(true, "Imaging shows an acute coronary pathology → RECLASSIFY as Primary MI", "Fifth UDMI, Box 4"));
+      return finishClassify("Reclassified: Primary MI", "Confirmed", "critical", trail,
+        ["This case meets Primary MI criteria on imaging — reclassify accordingly and manage as Primary MI."]);
+    }
+    trail.push(metLine(obstructive, "Obstructive CAD (≥70% angiographic, or ≥50% flow-limiting) without an acute coronary pathology", "Fifth UDMI, Box 4"));
+    if(nonobstructive){
+      trail.push(assumedLine("Non-obstructive atherosclerosis noted — below the obstructive threshold, so it doesn't satisfy this criterion, but it's a possible substrate for plaque erosion", "Consider intracoronary imaging (IVUS/OCT) if suspicion for a primary coronary event persists"));
+    }
+    trail.push(metLine(rwma, "OR new RWMA / absence of viable myocardium in ischemic pattern", "Fifth UDMI, Box 4"));
+
+    if(obstructive || rwma){
+      return finishClassify("Secondary MI", "Confirmed", "critical", trail,
+        ["Treat the underlying acute condition.","Refer to cardiac rehabilitation — Secondary MI patients are under-referred today despite comparable benefit."]);
+    }
+    if(anyImagingDone){
+      var ischemicEvidence = histConfirmed || state.ekg !== "none";
+      if(ischemicEvidence){
+        trail.push(assumedLine("Troponin and ischemic-evidence criteria for MI are both met independent of imaging — imaging did not confirm a Type 2 (obstructive CAD/RWMA) or Type 1 (acute coronary pathology) mechanism", "Fifth UDMI, Box 3/4 — imaging can under-detect small or non-obstructive events"));
+        return finishClassify("Myocardial injury confirmed", "Mechanism undetermined", "warning", trail,
+          ["Troponin and clinical/ECG criteria for myocardial infarction are both met, but imaging did not confirm an obstructive CAD or RWMA substrate for Secondary (Type 2) MI, and no acute coronary pathology was found to reclassify as Primary (Type 1) MI.",
+           "Coronary and anatomical imaging can under-detect small or non-obstructive events — reconsider a MINOCA-style Type 1 workup (e.g., intracoronary imaging with IVUS/OCT) if suspicion for a primary coronary event persists, or continue managing the alternative acute condition as the presumed driver."]);
+      }
+      var secExcludedNext = nonobstructive
+        ? "Non-obstructive atherosclerosis was seen but doesn't meet the obstructive threshold — if suspicion for a primary coronary event persists, consider intracoronary imaging (IVUS/OCT) to look for plaque rupture or erosion."
+        : "Determine the alternative etiology of the troponin elevation (inflammation, hemodynamic/catecholamine stress, toxicity, trauma).";
+      return finishClassify("Secondary MI", "Excluded", "success", trail,
+        ["No clinical, ECG, or imaging evidence of ischemia was found — Secondary MI is excluded on this data.", secExcludedNext]);
+    }
+    return finishClassify("Secondary MI", upgrade ? "Likely" : "Considered", "warning", trail,
+      ["Treat/stabilize the underlying acute condition first, unless persistent/recurrent ischemia makes Primary MI a plausible differential — in that case, do not defer angiography.","Add imaging to move this from an impression toward a confirmed or excluded diagnosis."]);
+  }
+
+  /* ---------- PRIMARY MI PATHWAY ---------- */
+  if(state.ekg === "stemi"){
+    return finishClassify("Primary MI", pathologyFound || rwma ? "Confirmed (working Dx: STEMI)" : "Likely (working Dx: STEMI)", "critical", trail,
+      ["Activate your institution's STEMI/reperfusion protocol without delay.","Do not wait for imaging confirmation before activating the reperfusion pathway."]);
+  }
+
+  if(state.ekg === "none"){
+    if(histConfirmed){
+      trail.push(assumedLine("Diagnosis relies on history and troponin alone at this point — ECG does not show ischemic changes", "Consider serial ECGs and imaging before finalizing"));
+    } else {
+      trail.push(assumedLine("Neither clinical history nor ECG shows ischemia — troponin elevation alone doesn't distinguish infarction from injury without imaging corroboration", "Fifth UDMI distinguishes myocardial injury from infarction — reassess symptoms, obtain imaging, or reconsider the differential"));
+    }
+  }
+
+  if(pathologyFound || rwma){
+    return finishClassify("Primary MI", "Confirmed", "critical", trail,
+      ["Document confirmed Primary MI with mechanism.","Initiate guideline-directed secondary prevention and discuss shared decision-making per patient-education needs."]);
+  }
+  if(anyImagingDone){
+    if(nonobstructive){
+      trail.push(assumedLine("Non-obstructive atherosclerosis noted on imaging — a possible substrate for plaque erosion even without flow-limiting stenosis", "Consider intracoronary imaging (IVUS/OCT) before broadening the MINOCA workup"));
+    }
+    var minocaNext = nonobstructive
+      ? "Non-obstructive atherosclerosis was seen — consider intracoronary imaging (IVUS/OCT) for plaque rupture or erosion before broadening the MINOCA workup."
+      : "Coronary arteries did not show significant atherosclerosis — CMR is the priority to evaluate for myocarditis, Takotsubo, or another cardiomyopathy.";
+    return finishClassify("Primary MI — consider MINOCA", "Working diagnosis", "warning", trail,
+      ["Neither an acute coronary pathology nor new RWMA/viability loss was found on imaging — consider MINOCA (myocardial injury with non-obstructive coronary arteries) as the working diagnosis.", minocaNext, "Arrange CMR within 2 weeks — diagnostic yield is highest in this window."]);
+  }
+  return finishClassify("Primary MI", "Likely", "warning", trail,
+    ["Pursue coronary angiography and/or cardiac imaging if available and appropriate.","If imaging is unavailable or inappropriate, diagnosis may be made on clinical/ECG/biomarker grounds alone."]);
+}
+
+/* ============================================================
+   RESULT SCREEN
+   ============================================================ */
+function renderResult(){
+  var r = classify();
+  var badge = document.getElementById("result-badge");
+  badge.className = "result-badge tone-"+r.tone;
+  document.getElementById("result-category").textContent = r.category;
+  document.getElementById("result-tier").textContent = r.tier;
+  var iconMap = {critical:"alert", warning:"alert", success:"check", neutral:"heart"};
+  document.getElementById("result-icon").innerHTML = icon(iconMap[r.tone] || "heart");
+
+  var trail = document.getElementById("result-trail");
+  trail.innerHTML = "";
+  r.trail.forEach(function(line){
+    var li = document.createElement("li");
+    var iconName = line.state === "met" ? "check" : (line.state === "unmet" ? "x" : "dot");
+    var flag = line.state === "assumed" ? '<span class="tflag">assumed</span>' : "";
+    li.innerHTML = '<span class="tstate '+line.state+'">'+icon(iconName)+'</span>'+
+      '<span class="ttext">'+line.text+flag+'<span class="tsrc">'+line.src+'</span></span>';
+    trail.appendChild(li);
+  });
+
+  var next = document.getElementById("result-next");
+  next.innerHTML = "";
+  r.next.forEach(function(n){ var li=document.createElement("li"); li.textContent=n; next.appendChild(li); });
+}
+
+document.getElementById("result-export").addEventListener("click", function(){
+  var r = classify();
+  var lines = [];
+  lines.push("ACUTE MYOCARDIAL INFARCTION APP — DIAGNOSTIC SUMMARY");
+  lines.push("Category: " + r.category);
+  lines.push("Confidence tier: " + r.tier);
+  lines.push("");
+  lines.push("Reasoning trail:");
+  r.trail.forEach(function(l){
+    var tag = l.state === "met" ? "MET" : (l.state === "unmet" ? "NOT MET" : "ASSUMED");
+    lines.push("- ["+tag+"] "+l.text+" ("+l.src+")");
+  });
+  lines.push("");
+  lines.push("Suggested next steps:");
+  r.next.forEach(function(n){ lines.push("- "+n); });
+  lines.push("");
+  lines.push("Generated by Acute Myocardial Infarction Defined (prototype) — decision support only, not a substitute for clinical judgment.");
+  var text = lines.join("\n");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      var btn = document.getElementById("result-export");
+      var old = btn.textContent; btn.textContent = "Copied ✓";
+      setTimeout(function(){ btn.textContent = old; }, 1600);
+    }).catch(function(){ window.prompt("Copy this summary:", text); });
+  } else {
+    window.prompt("Copy this summary:", text);
+  }
+});
+
+/* ============================================================
+   RENDER ALL
+   ============================================================ */
+function renderAll(){
+  renderFindings();
+  checkStemi();
+  renderImaging();
+  updateStatusStrip();
+}
+renderAll();
+goTo("findings");
+
+})();
+</script>

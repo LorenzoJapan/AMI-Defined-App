@@ -1,0 +1,69 @@
+// Drives the REAL rendered UI (clicks, selects) for a sample of cases -- not
+// direct state injection -- to confirm the on-screen Result matches what the
+// direct classify() harness reported. Uses the untouched, shipped app file.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const APP_PATH = path.join(__dirname, '..', 'index.html');
+const cases = JSON.parse(fs.readFileSync('cases.json', 'utf8'));
+const compById = {};
+for (const r of JSON.parse(fs.readFileSync('comparison.json', 'utf8'))) compById[r.case_id] = r;
+const ids = JSON.parse(fs.readFileSync('spotcheck_ids.json', 'utf8'));
+
+async function runCase(page, c) {
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  await page.click(`[data-hist="${c.criteria.history ? 'yes' : 'no'}"]`);
+  await page.click(`[data-trop="${c.criteria.troponin ? 'yes' : 'no'}"]`);
+  await page.click(`[data-ekg="${c.ekg}"]`);
+  await page.waitForTimeout(30);
+  await page.click(`[data-alt="${c.altCondition ? 'yes' : 'no'}"]`);
+  await page.waitForTimeout(30);
+  if (c.altCondition) {
+    await page.click(`[data-cad="${c.knownCAD ? 'yes' : 'no'}"]`);
+  }
+  await page.click('#findings-continue');
+  await page.waitForTimeout(80);
+
+  if (c.imaging.coronaryModality !== 'none') {
+    await page.selectOption('#img-coronary-modality', c.imaging.coronaryModality);
+    await page.waitForTimeout(30);
+    await page.click(`[data-athero="${c.imaging.atherosclerosis}"]`);
+    await page.waitForTimeout(30);
+    if (c.imaging.atherosclerosis === 'obstructive' || c.imaging.atherosclerosis === 'nonobstructive') {
+      await page.selectOption('#img-acute-pathology', c.imaging.pathology);
+    }
+  }
+  if (c.imaging.anatomicalModality !== 'none') {
+    await page.selectOption('#img-anatomical-modality', c.imaging.anatomicalModality);
+    await page.waitForTimeout(30);
+    await page.click(`[data-rwma="${c.imaging.rwma ? 'yes' : 'no'}"]`);
+  }
+  await page.waitForTimeout(30);
+  await page.click('#img-continue');
+  await page.waitForTimeout(120);
+
+  const category = await page.textContent('#result-category');
+  const tier = await page.textContent('#result-tier');
+  return { category: category.trim(), tier: tier.trim() };
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.goto('file://' + APP_PATH);
+
+  let allOk = true;
+  for (const id of ids) {
+    const c = cases.find(cc => cc.case_id === id);
+    const ui = await runCase(page, c);
+    const expected = compById[id];
+    const ok = ui.category === expected.app_category && ui.tier === expected.app_tier;
+    if (!ok) allOk = false;
+    console.log(`case ${id}: UI="${ui.category} / ${ui.tier}"  direct="${expected.app_category} / ${expected.app_tier}"  ${ok ? 'MATCH' : 'MISMATCH <<<<'}`);
+  }
+  console.log(allOk ? '\nAll spot-checked UI results match direct-injection results.' : '\nSOME MISMATCHES FOUND.');
+  await browser.close();
+})();
