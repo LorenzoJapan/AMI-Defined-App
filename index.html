@@ -210,14 +210,14 @@ button{ font-family:inherit; }
 
 /* STEMI persistent alert */
 .stemi-banner{
-  display:flex; gap:var(--space-3); align-items:flex-start;
+  display:flex; gap:10px; align-items:flex-start;
   background:var(--critical-tint); border-bottom:1px solid var(--critical);
-  padding:var(--space-3) var(--space-4); position:sticky; top:0; z-index:29;
+  padding:8px var(--space-4); position:sticky; top:0; z-index:29;
 }
 .stemi-banner[hidden]{ display:none; }
-.stemi-banner .icon{ width:24px; height:24px; color:var(--critical); flex:none; margin-top:1px; }
-.stemi-banner strong{ display:block; font:var(--text-body-md); font-weight:700; color:var(--critical); }
-.stemi-banner span{ display:block; font:var(--text-footnote); color:var(--text-primary); margin-top:2px; }
+.stemi-banner .icon{ width:19px; height:19px; color:var(--critical); flex:none; margin-top:1px; }
+.stemi-banner strong{ display:block; font:600 14px/18px var(--font); color:var(--critical); }
+.stemi-banner span{ display:block; font:400 12px/15.5px var(--font); color:var(--text-primary); margin-top:1px; }
 
 main{ flex:1; padding:var(--space-4) var(--space-4) calc(96px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; }
 .screen{ flex:1; display:flex; flex-direction:column; min-height:0; }
@@ -254,9 +254,9 @@ main{ flex:1; padding:var(--space-4) var(--space-4) calc(96px + env(safe-area-in
 .segmented .seg-critical[aria-pressed="true"]{ background:var(--critical); color:#fff; }
 
 /* ---- Compact "no-scroll" layout for the Diagnosis screen ---- */
-.screen-head-tight{ margin-bottom:7px; }
+.screen-head-tight{ margin-bottom:4px; }
 .screen-title-sm{ font:700 21px/26px var(--font); letter-spacing:-.3px; }
-.card-tight{ padding:7px 12px; margin-bottom:3px; border-radius:var(--radius-md); }
+.card-tight{ padding:6px 12px; margin-bottom:3px; border-radius:var(--radius-md); }
 .card-title-sm{ font:700 16.5px/20px var(--font); margin-bottom:4px; display:flex; align-items:center; gap:5px; }
 .q-icon{ display:inline-flex; align-items:center; justify-content:center; flex:none; color:var(--primary-strong); }
 .q-icon svg{ width:100%; height:100%; }
@@ -277,7 +277,7 @@ main{ flex:1; padding:var(--space-4) var(--space-4) calc(96px + env(safe-area-in
 .check-row-tight .check-label{ font:400 12.5px/15px var(--font); }
 .check-row-tight .check-box{ width:18px; height:18px; margin-top:0; }
 .checklist-inset{ margin-top:6px; }
-.inset-block{ margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+.inset-block{ margin-top:6px; padding-top:6px; border-top:1px solid var(--border); }
 
 /* Checklist (preliminary criteria confirmation) */
 .checklist{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:var(--space-2); }
@@ -386,16 +386,16 @@ main{ flex:1; padding:var(--space-4) var(--space-4) calc(96px + env(safe-area-in
 .code-pill{ display:inline-flex; align-items:center; gap:6px; background:var(--surface-alt); border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 12px; font:600 13px/1 var(--font-mono); color:var(--primary-strong); }
 
 .disclaimer{ font:var(--text-caption); color:var(--text-tertiary); text-align:center; padding:var(--space-4) 0 var(--space-2); line-height:1.5; }
-.disclaimer-sm{ font-size:10.5px; line-height:1.3; padding:5px 4px 0; }
+.disclaimer-sm{ font-size:10.5px; line-height:1.3; padding:3px 4px 0; }
 .link-reset{
   display:inline; width:auto; margin:0; padding:0; background:none; border:none;
   font:600 13.5px/18px var(--font); color:var(--text-secondary); text-align:center;
   text-decoration:underline; text-underline-offset:2px; cursor:pointer;
 }
 .link-reset:active{ opacity:.6; }
-.foot-links{ display:flex; align-items:center; justify-content:center; gap:7px; padding:2px 0 0; }
+.foot-links{ display:flex; align-items:center; justify-content:center; gap:7px; padding:0; }
 .foot-sep{ color:var(--text-tertiary); font-size:13.5px; line-height:18px; }
-main.main-tight{ padding-top:7px; padding-bottom:calc(74px + env(safe-area-inset-bottom,0px)); }
+main.main-tight{ padding-top:4px; padding-bottom:calc(74px + env(safe-area-inset-bottom,0px)); }
 
 /* About / disclaimer modal */
 .modal-overlay{
@@ -662,7 +662,7 @@ main.main-tight{ padding-top:7px; padding-bottom:calc(74px + env(safe-area-inset
         <p>Acute MI Defined is a clinical decision-support tool that walks through the Universal Definition of Myocardial Infarction (UDMI) — Fifth edition (2026) — to help classify a case as Primary MI, Secondary MI, or not yet established, with a full, source-cited reasoning trail behind every result.</p>
         <p><strong>Medical disclaimer:</strong> This app is intended for use by licensed clinicians as a decision-support aid only. It does not provide medical advice, diagnosis, or treatment, and must not be used as a substitute for independent clinical judgment, professional training, or consultation with a qualified healthcare provider. It has not been reviewed, cleared, or approved by the FDA or any other regulatory body and is not a certified medical device. Always use your own clinical judgment, and consult a physician or other qualified health provider with any questions about a patient's condition or care.</p>
         <p>No patient-identifying information is stored or transmitted — all data entered stays on this device only.</p>
-        <p><strong>Source:</strong> Fifth Universal Definition of Myocardial Infarction (2026) — an ESC/ACC/AHA/WHF expert consensus document, co-published in the Journal of the American College of Cardiology (JACC), European Heart Journal, Circulation, and Global Heart.</p>
+        <p><strong>Source:</strong> Executive Group on behalf of the Joint ESC/ACC/AHA/WHF Task Force for the Universal Definition of Myocardial Infarction. Fifth universal definition of myocardial infarction (2026). J Am Coll Cardiol. 2026. Co-published in Eur Heart J, Circulation, Glob Heart.</p>
         <div class="modal-credit">Developed by MDGadgetz LLC.</div>
       </div>
     </div>
@@ -702,7 +702,7 @@ var state = loadState();
 
 function loadState(){
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788356261");
+    var raw = localStorage.getItem("mi_navigator_state_b1788357357");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -714,7 +714,7 @@ function loadState(){
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788356261", JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem("mi_navigator_state_b1788357357", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
@@ -943,6 +943,13 @@ function updateStatusStrip(){
   var strip = document.getElementById("status-strip");
   var text = document.getElementById("status-strip-text");
   if(state.criteria.history === null || state.criteria.troponin === null || !state.ekg){ strip.hidden = true; return; }
+  /* STEMI banner already conveys the urgent provisional state on its own —
+     showing the strip too on the compact Diagnosis screen is redundant and,
+     combined with the Known-CAD follow-up question, can push the Continue
+     button and footer links off the bottom of the iPhone-frame mockup. */
+  if(state.ekg === "stemi" && !document.getElementById("screen-findings").hidden){
+    strip.hidden = true; return;
+  }
   var r = classify();
   strip.hidden = false;
   strip.className = "status-strip tier-"+(r.tierClass);
