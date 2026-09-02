@@ -24,6 +24,9 @@ the same categorical options the app's own UI offers.
 import json
 import random
 
+from shape import (to_new_shape, sample_troponin, sample_ekg,
+                   sample_rwma, sample_territory)
+
 SEED = 1788318617
 random.seed(SEED)
 
@@ -42,8 +45,8 @@ def random_case(rng):
     # Weighted toward troponin-positive so a meaningful share of cases meet
     # the injury criterion (the population this app is actually built for),
     # while still keeping troponin-negative cases in the mix for coverage.
-    trop = rng.random() < 0.72
-    ekg = rng.choice(EKG_OPTIONS)
+    trop = sample_troponin(rng)
+    ekg = sample_ekg(rng)
 
     # Roughly even split between "acute condition present" and "not" per spec.
     alt_condition = rng.random() < 0.5
@@ -72,12 +75,14 @@ def random_case(rng):
     # Anatomical evaluation: weight toward a study being done, and split
     # RWMA/viability-loss roughly evenly when one is.
     anatomical_modality = rng.choices(ANATOMICAL_MODALITY, weights=[28, 38, 20, 14])[0]
-    rwma = (rng.random() < 0.5) if anatomical_modality != "none" else None
+    rwma = sample_rwma(rng, anatomical_modality)
 
     return {
         "criteria": {"history": hist, "troponin": trop},
         "ekg": ekg,
+        "recentProcedure": (rng.random() < 0.08) if trop == "acute" else None,
         "altCondition": alt_condition,
+        "altSeverity": rng.choice(["mild", "significant"]) if alt_condition else None,
         "knownCAD": known_cad,
         "imaging": {
             "coronaryModality": coronary_modality,
@@ -85,6 +90,7 @@ def random_case(rng):
             "pathology": pathology,
             "anatomicalModality": anatomical_modality,
             "rwma": rwma,
+            "territory": sample_territory(rng, atherosclerosis, rwma),
         },
     }
 
@@ -167,6 +173,9 @@ def main():
     n_random = 300 - len(cases)
     for _ in range(n_random):
         cases.append(random_case(rng))
+    # Hand-picked cases are written in the original flat shape; migrate every
+    # case onto the app's current state shape before emitting.
+    cases = [to_new_shape(c) for c in cases]
     rng.shuffle(cases)
     for i, c in enumerate(cases, start=1):
         c["case_id"] = i

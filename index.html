@@ -376,9 +376,11 @@ main{ flex:1; padding:var(--space-4) var(--space-4) calc(72px + env(safe-area-in
 .trail .tstate.met{ background:var(--success-tint); color:var(--success); }
 .trail .tstate.unmet{ background:var(--surface-alt); color:var(--text-tertiary); }
 .trail .tstate.assumed{ background:var(--primary-tint); color:var(--primary-strong); }
+.trail .tstate.unknown{ background:var(--warning-tint); color:var(--warning); }
 .trail .ttext{ font:var(--text-footnote); color:var(--text-primary); }
 .trail .tsrc{ display:block; font:400 12px/16px var(--font); color:var(--text-tertiary); margin-top:2px; }
 .trail .tflag{ display:inline-block; margin-left:6px; font:700 10.5px/1 var(--font); text-transform:uppercase; letter-spacing:.04em; color:var(--primary-strong); background:var(--primary-tint); padding:2px 7px; border-radius:var(--radius-pill); vertical-align:1px; }
+.trail .tflag-muted{ color:var(--warning); background:var(--warning-tint); }
 
 .next-steps{ padding-left:var(--space-5); margin:0; }
 .next-steps li{ font:var(--text-footnote); color:var(--text-primary); margin-bottom:var(--space-2); }
@@ -486,7 +488,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
     <!-- SCREEN: FINDINGS -->
     <section class="screen screen-tight" id="screen-findings" data-screen="findings">
       <div class="screen-head screen-head-tight">
-        <div class="eyebrow">Step 1 of 2</div>
+        <div class="eyebrow">Step 1 of 3</div>
         <h1 class="screen-title-sm">Diagnosis</h1>
       </div>
 
@@ -499,21 +501,50 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
       </div>
 
       <div class="card card-tight">
-        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s6.5 7.6 6.5 12a6.5 6.5 0 01-13 0c0-4.4 6.5-12 6.5-12z"/></svg></span>Serial troponins c/w acute myocardial injury?<a class="def-link" href="https://pubmed.ncbi.nlm.nih.gov/30154043/" target="_blank" rel="noopener noreferrer" title="What counts as myocardial injury? (opens definition in a new tab)" aria-label="What counts as myocardial injury? Opens definition in a new tab."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></svg></a></div>
-        <div class="segmented" role="group" aria-label="Serial troponins consistent with acute myocardial injury">
-          <button type="button" data-trop="no" aria-pressed="false">No</button>
-          <button type="button" data-trop="yes" aria-pressed="false">Yes</button>
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s6.5 7.6 6.5 12a6.5 6.5 0 01-13 0c0-4.4 6.5-12 6.5-12z"/></svg></span>Serial troponin pattern?<a class="def-link" href="https://pubmed.ncbi.nlm.nih.gov/30154043/" target="_blank" rel="noopener noreferrer" title="What counts as myocardial injury? (opens definition in a new tab)" aria-label="What counts as myocardial injury? Opens definition in a new tab."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></svg></a></div>
+        <div class="card-note-sm">Acute injury requires a rise and/or fall above the 99th-percentile URL. A stable elevation is chronic injury.</div>
+        <div class="segmented segmented-3" role="group" aria-label="Serial troponin pattern">
+          <button type="button" data-trop="none" aria-pressed="false">Not elevated</button>
+          <button type="button" data-trop="acute" aria-pressed="false">Rise/fall</button>
+          <button type="button" data-trop="chronic" aria-pressed="false">Stable elev.</button>
+        </div>
+
+        <div id="proc-card" hidden class="inset-block">
+          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6M3 21l4-1 11-11-3-3L4 17l-1 4z"/></svg></span>Coronary procedure or cardiac surgery within 30 days?</div>
+          <div class="segmented" role="group" aria-label="Recent coronary procedure or cardiac surgery">
+            <button type="button" data-proc="no" aria-pressed="false">No</button>
+            <button type="button" data-proc="yes" aria-pressed="false">Yes</button>
+          </div>
         </div>
       </div>
 
       <div class="card card-tight">
         <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></span>ECG findings of infarction or ischemia?</div>
+        <div class="card-note-sm">Select all that apply. Q waves must be new or presumed-new.</div>
         <div class="segmented segmented-4" role="group" aria-label="ECG findings of infarction or ischemia">
           <button type="button" class="seg-critical" data-ekg="stemi" aria-pressed="false">STEMI</button>
           <button type="button" data-ekg="ischemia" aria-pressed="false">Ischemia</button>
-          <button type="button" data-ekg="qwaves" aria-pressed="false">Q waves</button>
+          <button type="button" data-ekg="qwaves" aria-pressed="false">New Q</button>
           <button type="button" data-ekg="none" aria-pressed="false">None</button>
         </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="findings-continue" disabled style="margin-top:auto;">Continue</button>
+
+      <p class="disclaimer disclaimer-sm">Decision support only — not a substitute for clinical judgment. No patient-identifying information is stored or transmitted.</p>
+      <div class="foot-links">
+        <button type="button" class="link-reset" id="findings-reset">Start new or edit current</button>
+        <span class="foot-sep" aria-hidden="true">·</span>
+        <button type="button" class="link-reset" id="about-open">About</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: CONTEXT -->
+    <section class="screen screen-tight" id="screen-context" data-screen="context" hidden>
+      <div class="screen-head screen-head-tight">
+        <div class="eyebrow">Step 2 of 3</div>
+        <h1 class="screen-title-sm">Clinical Context</h1>
+        <p class="screen-sub screen-sub-sm">Whether a competing acute condition is driving oxygen supply–demand mismatch is what separates a Primary (Type 1) from a Secondary (Type 2) MI.</p>
       </div>
 
       <div class="card card-tight">
@@ -524,7 +555,13 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
         </div>
 
         <div id="cad-card" hidden class="inset-block">
-          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg></span>Known coronary artery disease?</div>
+          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 8 11 12 14 17 7 21 11"/></svg></span>Severity of that condition?</div>
+          <div class="card-note-sm">Significant = plausibly enough to cause ischemia (e.g. Hb &lt;8, SBP &lt;90 or pressors, HR &gt;150 or &lt;40, SpO₂ &lt;90%).</div>
+          <div class="segmented" role="group" aria-label="Severity of the acute condition">
+            <button type="button" data-sev="mild" aria-pressed="false">Mild</button>
+            <button type="button" data-sev="significant" aria-pressed="false">Significant</button>
+          </div>
+          <div class="card-title-sm" style="margin-top:6px;"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg></span>Known coronary artery disease?</div>
           <div class="segmented" role="group" aria-label="Known coronary artery disease">
             <button type="button" data-cad="no" aria-pressed="false">No</button>
             <button type="button" data-cad="yes" aria-pressed="false">Yes</button>
@@ -532,20 +569,21 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" id="findings-continue" disabled style="margin-top:auto;">Continue to imaging</button>
+      <div class="nav-actions" style="display:flex; gap:12px; margin-top:auto; padding-top:4px;">
+        <button class="btn btn-secondary" id="context-back">Back</button>
+        <button class="btn btn-primary btn-block" id="context-continue" disabled>Continue to imaging</button>
+      </div>
 
       <p class="disclaimer disclaimer-sm">Decision support only — not a substitute for clinical judgment. No patient-identifying information is stored or transmitted.</p>
       <div class="foot-links">
-        <button type="button" class="link-reset" id="findings-reset">Start new or edit current</button>
-        <span class="foot-sep" aria-hidden="true">·</span>
-        <button type="button" class="link-reset" id="about-open">About</button>
+        <button type="button" class="link-reset" id="context-reset">Start new or edit current</button>
       </div>
     </section>
 
     <!-- SCREEN: IMAGING -->
     <section class="screen" id="screen-imaging" data-screen="imaging" hidden>
       <div class="screen-head screen-head-tight">
-        <div class="eyebrow">Step 2 of 2 · Optional</div>
+        <div class="eyebrow">Step 3 of 3 · Optional</div>
         <h1 class="screen-title-sm">Coronary &amp; Anatomical Evaluation</h1>
         <p class="screen-sub screen-sub-sm">Coronary and anatomical evaluation are tracked independently — record whichever test(s) were actually done for each, and the key results from the study.</p>
       </div>
@@ -595,12 +633,23 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
         </select>
         <div id="img-anatomical-fields" hidden>
           <div style="height:5px;"></div>
-          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg></span>New RWMA or loss of viable myocardium?</div>
-          <div class="card-note-sm">New or presumed-new regional wall motion abnormality, in an ischemic pattern.</div>
-          <div class="segmented" role="group" aria-label="New RWMA">
-            <button type="button" data-rwma="no" aria-pressed="false">No</button>
-            <button type="button" data-rwma="yes" aria-pressed="false">Yes</button>
+          <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg></span>RWMA or loss of viable myocardium?</div>
+          <div class="card-note-sm">Only a new or presumed-new abnormality in an ischemic pattern counts as evidence of an acute event.</div>
+          <div class="segmented segmented-3" role="group" aria-label="RWMA or loss of viable myocardium">
+            <button type="button" data-rwma="no" aria-pressed="false">None</button>
+            <button type="button" data-rwma="new" aria-pressed="false">New</button>
+            <button type="button" data-rwma="chronic" aria-pressed="false">Old/chronic</button>
           </div>
+        </div>
+      </div>
+
+      <div class="card card-tight" id="territory-card" hidden>
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18"/><line x1="3" y1="12" x2="21" y2="12"/></svg></span>Does the coronary lesion supply the affected territory?</div>
+        <div class="card-note-sm">Concordance between the lesion, the wall-motion abnormality, and the ECG changes is what separates a culprit lesion from a bystander.</div>
+        <div class="segmented segmented-3" role="group" aria-label="Territory concordance between coronary lesion and wall motion abnormality">
+          <button type="button" data-terr="unknown" aria-pressed="false">Unclear</button>
+          <button type="button" data-terr="concordant" aria-pressed="false">Matches</button>
+          <button type="button" data-terr="discordant" aria-pressed="false">Different</button>
         </div>
       </div>
 
@@ -628,7 +677,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
 
       <div class="card">
         <div class="card-title">Reasoning trail</div>
-        <div class="card-note">Every line traces to a specific input and its source in the Universal Definition of Myocardial Infarction (UDMI), Fifth edition. Lines marked <span class="tflag">assumed</span> reflect what you told the app to treat as already established, not something it verified itself.</div>
+        <div class="card-note">Every line traces to a specific input and its source in the Universal Definition of Myocardial Infarction (UDMI), Fifth edition. Lines marked <span class="tflag">assumed</span> reflect what you told the app to treat as already established, not something it verified itself. Lines marked <span class="tflag tflag-muted">not assessed</span> were never tested for — they are not the same as a criterion that was ruled out.</div>
         <ul class="trail" id="result-trail"></ul>
       </div>
 
@@ -646,6 +695,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
 
   <nav class="bottom-nav" aria-label="Assessment steps">
     <button class="nav-btn" data-nav="findings" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><span>Diagnosis</span></button>
+    <button class="nav-btn" data-nav="context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg><span>Context</span></button>
     <button class="nav-btn" data-nav="imaging"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>Evaluation</span></button>
     <button class="nav-btn" data-nav="result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Diagnostic Summary</span></button>
   </nav>
@@ -661,6 +711,8 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
       <div class="modal-body">
         <p>Acute MI Defined is a clinical decision-support tool that walks through the Universal Definition of Myocardial Infarction (UDMI) — Fifth edition (2026) — to help classify a case as Primary MI, Secondary MI, or not yet established, with a full, source-cited reasoning trail behind every result.</p>
         <p><strong>Medical disclaimer:</strong> This app is intended for use by licensed clinicians as a decision-support aid only. It does not provide medical advice, diagnosis, or treatment, and must not be used as a substitute for independent clinical judgment, professional training, or consultation with a qualified healthcare provider. It has not been reviewed, cleared, or approved by the FDA or any other regulatory body and is not a certified medical device. Always use your own clinical judgment, and consult a physician or other qualified health provider with any questions about a patient's condition or care.</p>
+        <p><strong>What the confidence tiers mean.</strong> Every result carries one tier, used consistently across all pathways: <strong>Confirmed</strong> — criteria met with a demonstrated mechanism. <strong>Likely</strong> — criteria met and the mechanism is supported but not demonstrated. <strong>Considered</strong> — a working impression pending further workup. <strong>Excluded</strong> — an adequate workup was performed and the criteria are not met. <strong>Workup incomplete</strong> — the data so far cannot settle the question, most often because the coronary arteries were never visualised.</p>
+        <p><strong>Scope.</strong> This tool adjudicates Type 1 (Primary) and Type 2 (Secondary) MI only. Procedure-related infarction (Types 4a, 4b, 4c and 5) is detected and flagged, but not adjudicated — those types carry their own biomarker thresholds. Type 3 (sudden cardiac death) is out of scope.</p>
         <p>No patient-identifying information is stored or transmitted — all data entered stays on this device only.</p>
         <p><strong>Source:</strong> Executive Group on behalf of the Joint ESC/ACC/AHA/WHF Task Force for the Universal Definition of Myocardial Infarction. Fifth universal definition of myocardial infarction (2026). J Am Coll Cardiol. 2026. Co-published in Eur Heart J, Circulation, Glob Heart.</p>
         <div class="modal-credit">Developed by MDGadgetz LLC.</div>
@@ -691,18 +743,23 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
    STATE
    ============================================================ */
 var DEFAULT_STATE = {
-  criteria:{history:null, troponin:null},  // null (unanswered) | true | false
-  ekg:null,            // 'stemi' | 'ischemia' | 'qwaves' | 'none'
+  criteria:{history:null, troponin:null},  // history: null | true | false
+                                           // troponin: null | 'none' | 'acute' | 'chronic'
+  ekg:null,            // null (unanswered) | [] (none) | array of 'stemi'|'ischemia'|'qwaves'
+  recentProcedure:null,// true | false — coronary procedure / cardiac surgery within 30 days (Type 4/5 gate)
   altCondition:null,   // true | false
-  knownCAD:null,        // true | false
-  imaging:{coronaryModality:"none", pathology:"none", atherosclerosis:null, anatomicalModality:"none", rwma:null}
+  altSeverity:null,    // 'mild' | 'significant'
+  knownCAD:null,       // true | false
+  imaging:{coronaryModality:"none", pathology:"none", atherosclerosis:null,
+           anatomicalModality:"none", rwma:null, /* null | 'no' | 'new' | 'chronic' */
+           territory:null /* null | 'unknown' | 'concordant' | 'discordant' */}
 };
 
 var state = loadState();
 
 function loadState(){
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788365509");
+    var raw = localStorage.getItem("mi_navigator_state_b1788367355");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -714,13 +771,13 @@ function loadState(){
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788365509", JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem("mi_navigator_state_b1788367355", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
    NAVIGATION
    ============================================================ */
-var SCREENS = ["findings","imaging","result"];
+var SCREENS = ["findings","context","imaging","result"];
 
 function goTo(screen){
   SCREENS.forEach(function(s){
@@ -730,7 +787,7 @@ function goTo(screen){
   document.querySelectorAll(".nav-btn").forEach(function(btn){
     btn.setAttribute("aria-current", btn.getAttribute("data-nav") === screen ? "true" : "false");
   });
-  document.getElementById("app-main").classList.toggle("main-tight", screen === "findings");
+  document.getElementById("app-main").classList.toggle("main-tight", screen === "findings" || screen === "context");
   window.scrollTo(0,0);
   var shell = document.getElementById("app");
   if(shell) shell.scrollTop = 0;
@@ -740,8 +797,10 @@ function goTo(screen){
 document.querySelectorAll(".nav-btn").forEach(function(btn){
   btn.addEventListener("click", function(){ goTo(btn.getAttribute("data-nav")); });
 });
-document.getElementById("findings-continue").addEventListener("click", function(){ goTo("imaging"); });
-document.getElementById("img-back").addEventListener("click", function(){ goTo("findings"); });
+document.getElementById("findings-continue").addEventListener("click", function(){ goTo("context"); });
+document.getElementById("context-back").addEventListener("click", function(){ goTo("findings"); });
+document.getElementById("context-continue").addEventListener("click", function(){ goTo("imaging"); });
+document.getElementById("img-back").addEventListener("click", function(){ goTo("context"); });
 document.getElementById("img-continue").addEventListener("click", function(){ goTo("result"); });
 
 /* Custom in-page confirm dialog — replaces window.confirm(), which some
@@ -811,6 +870,7 @@ function resetAssessment(){
 }
 document.getElementById("findings-reset").addEventListener("click", resetAssessment);
 document.getElementById("imaging-reset").addEventListener("click", resetAssessment);
+document.getElementById("context-reset").addEventListener("click", resetAssessment);
 
 function openAbout(){ scrollShellToTop(); document.getElementById("about-overlay").hidden = false; }
 function closeAbout(){ document.getElementById("about-overlay").hidden = true; }
@@ -830,19 +890,43 @@ document.querySelectorAll("[data-hist]").forEach(function(b){
 });
 document.querySelectorAll("[data-trop]").forEach(function(b){
   b.addEventListener("click", function(){
-    state.criteria.troponin = b.getAttribute("data-trop") === "yes"; saveState(); renderFindings();
+    state.criteria.troponin = b.getAttribute("data-trop");
+    /* The Type 4/5 gate only matters once acute injury is established. */
+    if(state.criteria.troponin !== "acute") state.recentProcedure = null;
+    saveState(); renderFindings();
   });
 });
+document.querySelectorAll("[data-proc]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.recentProcedure = b.getAttribute("data-proc") === "yes"; saveState(); renderFindings();
+  });
+});
+/* ECG findings are multi-select — ischemic ST/T changes and new Q waves can
+   coexist, and forcing a single choice discarded real information. "None" is
+   a clear-all toggle that is mutually exclusive with the other three. */
 document.querySelectorAll("[data-ekg]").forEach(function(b){
   b.addEventListener("click", function(){
-    state.ekg = b.getAttribute("data-ekg"); saveState(); renderFindings(); checkStemi();
+    var v = b.getAttribute("data-ekg");
+    if(!Array.isArray(state.ekg)) state.ekg = [];
+    if(v === "none"){
+      state.ekg = [];
+    } else {
+      var i = state.ekg.indexOf(v);
+      if(i >= 0) state.ekg.splice(i, 1); else state.ekg.push(v);
+    }
+    saveState(); renderFindings(); checkStemi();
   });
 });
 document.querySelectorAll("[data-alt]").forEach(function(b){
   b.addEventListener("click", function(){
     state.altCondition = b.getAttribute("data-alt") === "yes";
-    if(!state.altCondition) state.knownCAD = null;
+    if(!state.altCondition){ state.knownCAD = null; state.altSeverity = null; }
     saveState(); renderFindings();
+  });
+});
+document.querySelectorAll("[data-sev]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.altSeverity = b.getAttribute("data-sev"); saveState(); renderFindings();
   });
 });
 document.querySelectorAll("[data-cad]").forEach(function(b){
@@ -857,30 +941,48 @@ function renderFindings(){
     b.setAttribute("aria-pressed", state.criteria.history === v ? "true" : "false");
   });
   document.querySelectorAll("[data-trop]").forEach(function(b){
-    var v = b.getAttribute("data-trop") === "yes";
-    b.setAttribute("aria-pressed", state.criteria.troponin === v ? "true" : "false");
+    b.setAttribute("aria-pressed", state.criteria.troponin === b.getAttribute("data-trop") ? "true" : "false");
+  });
+  document.querySelectorAll("[data-proc]").forEach(function(b){
+    var v = b.getAttribute("data-proc") === "yes";
+    b.setAttribute("aria-pressed", state.recentProcedure === v ? "true" : "false");
   });
   document.querySelectorAll("[data-ekg]").forEach(function(b){
-    b.setAttribute("aria-pressed", b.getAttribute("data-ekg") === state.ekg ? "true" : "false");
+    var v = b.getAttribute("data-ekg");
+    var on = v === "none"
+      ? (Array.isArray(state.ekg) && state.ekg.length === 0)
+      : (Array.isArray(state.ekg) && state.ekg.indexOf(v) >= 0);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   document.querySelectorAll("[data-alt]").forEach(function(b){
     var v = b.getAttribute("data-alt") === "yes";
     b.setAttribute("aria-pressed", state.altCondition === v ? "true" : "false");
+  });
+  document.querySelectorAll("[data-sev]").forEach(function(b){
+    b.setAttribute("aria-pressed", state.altSeverity === b.getAttribute("data-sev") ? "true" : "false");
   });
   document.querySelectorAll("[data-cad]").forEach(function(b){
     var v = b.getAttribute("data-cad") === "yes";
     b.setAttribute("aria-pressed", state.knownCAD === v ? "true" : "false");
   });
   document.getElementById("cad-card").hidden = !(state.altCondition === true);
+  document.getElementById("proc-card").hidden = !(state.criteria.troponin === "acute");
+  var procAnswered = state.criteria.troponin !== "acute" || state.recentProcedure !== null;
+  var altAnswered = state.altCondition !== null &&
+    (state.altCondition !== true || (state.altSeverity !== null && state.knownCAD !== null));
   document.getElementById("findings-continue").disabled = !(
     state.criteria.history !== null && state.criteria.troponin !== null &&
-    state.ekg !== null && state.altCondition !== null
+    state.ekg !== null && procAnswered
   );
+  document.getElementById("context-continue").disabled = !altAnswered;
   updateStatusStrip();
 }
 
+function hasEkg(v){ return Array.isArray(state.ekg) && state.ekg.indexOf(v) >= 0; }
+function ekgIschemic(){ return Array.isArray(state.ekg) && state.ekg.length > 0; }
+
 function checkStemi(){
-  document.getElementById("stemi-banner").hidden = !(state.ekg === "stemi");
+  document.getElementById("stemi-banner").hidden = !hasEkg("stemi");
   updateStatusStrip();
 }
 
@@ -916,8 +1018,13 @@ document.querySelectorAll("[data-athero]").forEach(function(b){
 });
 document.querySelectorAll("[data-rwma]").forEach(function(b){
   b.addEventListener("click", function(){
-    state.imaging.rwma = b.getAttribute("data-rwma")==="yes"; saveState();
-    document.querySelectorAll("[data-rwma]").forEach(function(bb){ bb.setAttribute("aria-pressed", bb===b?"true":"false"); });
+    state.imaging.rwma = b.getAttribute("data-rwma"); saveState();
+    renderImaging();
+  });
+});
+document.querySelectorAll("[data-terr]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.imaging.territory = b.getAttribute("data-terr"); saveState(); renderImaging();
   });
 });
 function renderImaging(){
@@ -931,8 +1038,16 @@ function renderImaging(){
     b.setAttribute("aria-pressed", b.getAttribute("data-athero") === state.imaging.atherosclerosis ? "true":"false");
   });
   document.querySelectorAll("[data-rwma]").forEach(function(b){
-    var v = b.getAttribute("data-rwma")==="yes";
-    b.setAttribute("aria-pressed", state.imaging.rwma === v ? "true":"false");
+    b.setAttribute("aria-pressed", state.imaging.rwma === b.getAttribute("data-rwma") ? "true":"false");
+  });
+  /* Territory concordance is only a meaningful question when there is both a
+     coronary lesion and a new wall-motion abnormality to compare. */
+  var lesion = state.imaging.atherosclerosis === "obstructive" || state.imaging.atherosclerosis === "nonobstructive";
+  var showTerritory = lesion && state.imaging.rwma === "new";
+  document.getElementById("territory-card").hidden = !showTerritory;
+  if(!showTerritory && state.imaging.territory !== null){ state.imaging.territory = null; saveState(); }
+  document.querySelectorAll("[data-terr]").forEach(function(b){
+    b.setAttribute("aria-pressed", state.imaging.territory === b.getAttribute("data-terr") ? "true":"false");
   });
 }
 
@@ -942,12 +1057,12 @@ function renderImaging(){
 function updateStatusStrip(){
   var strip = document.getElementById("status-strip");
   var text = document.getElementById("status-strip-text");
-  if(state.criteria.history === null || state.criteria.troponin === null || !state.ekg){ strip.hidden = true; return; }
+  if(state.criteria.history === null || state.criteria.troponin === null || state.ekg === null){ strip.hidden = true; return; }
   /* STEMI banner already conveys the urgent provisional state on its own —
      showing the strip too on the compact Diagnosis screen is redundant and,
      combined with the Known-CAD follow-up question, can push the Continue
      button and footer links off the bottom of the iPhone-frame mockup. */
-  if(state.ekg === "stemi" && !document.getElementById("screen-findings").hidden){
+  if(hasEkg("stemi") && !document.getElementById("screen-findings").hidden){
     strip.hidden = true; return;
   }
   var r = classify();
@@ -967,6 +1082,7 @@ function icon(name){
     check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
     x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
     dot:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>',
+    dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="12" x2="18" y2="12"/></svg>',
     alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
     heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.8z"/></svg>'
   };
@@ -974,6 +1090,9 @@ function icon(name){
 }
 function assumedLine(text, src){ return {state:"assumed", text:text, src:src}; }
 function metLine(met, text, src){ return {state:met?"met":"unmet", text:text, src:src}; }
+/* "Not assessed" is distinct from "not met": a criterion nobody looked for
+   has not been ruled out, and showing it as a plain ✗ overstates the workup. */
+function notAssessedLine(text, src){ return {state:"unknown", text:text, src:src}; }
 
 function finishClassify(category, tier, tone, trail, next){
   var tierClass = "neutral";
@@ -986,33 +1105,53 @@ function finishClassify(category, tier, tone, trail, next){
 function classify(){
   var trail = [];
 
+  /* ---------- CRITERION 1: clinical history ---------- */
   if(state.criteria.history === null){
     return finishClassify("Answer clinical history to begin", "—", "neutral", trail, []);
   }
   var histConfirmed = state.criteria.history === true;
   trail.push(metLine(histConfirmed, "Clinical presentation of an acute ischemic syndrome (ACS/USA or AMI)", "Fifth UDMI, Box 3/4"));
 
+  /* ---------- CRITERION 2: troponin / myocardial injury ---------- */
   if(state.criteria.troponin === null){
     return finishClassify("Answer troponin to continue", "—", "neutral", trail, []);
   }
-  var tropConfirmed = state.criteria.troponin === true;
-  trail.push(metLine(tropConfirmed, "Acute myocardial injury — serial troponin above the sex-specific 99th-percentile URL, with a rise and/or fall pattern", "Fifth UDMI §5"));
-
-  if(!state.ekg){
-    return finishClassify("Select ECG pattern to continue", "—", "neutral", trail, []);
-  }
-  if(state.ekg === "stemi"){
-    trail.push(metLine(true, "Clear STEMI pattern on ECG", "Fifth UDMI §13, Table 5"));
-  } else if(state.ekg === "ischemia"){
-    trail.push(metLine(true, "New ischemic ECG changes (transient ST-elevation, ST-depression, or T-wave inversion)", "Fifth UDMI, Table 5"));
-  } else if(state.ekg === "qwaves"){
-    trail.push(metLine(true, "New pathological Q waves", "Fifth UDMI, Table 5"));
+  var tropAcute = state.criteria.troponin === "acute";
+  var tropChronic = state.criteria.troponin === "chronic";
+  if(tropAcute){
+    trail.push(metLine(true, "Acute myocardial injury — serial troponin above the sex-specific 99th-percentile URL, with a rise and/or fall pattern", "Fifth UDMI §5"));
+  } else if(tropChronic){
+    trail.push(metLine(false, "Troponin elevated but stable across serial draws — chronic myocardial injury, not an acute event", "Fifth UDMI §5 — acute injury requires a rise and/or fall pattern"));
   } else {
-    trail.push(metLine(false, "No ischemic ECG changes or pathological Q waves identified", "Fifth UDMI, Box 3/4"));
+    trail.push(metLine(false, "Serial troponin does not meet the myocardial injury criterion", "Fifth UDMI §5"));
   }
 
-  if(!tropConfirmed){
-    if(!histConfirmed && state.ekg === "none"){
+  /* ---------- CRITERION 3: ECG (multi-select) ---------- */
+  if(state.ekg === null){
+    return finishClassify("Select ECG findings to continue", "—", "neutral", trail, []);
+  }
+  var isStemi = hasEkg("stemi");
+  var ekgAny = ekgIschemic();
+  if(isStemi){ trail.push(metLine(true, "Clear STEMI pattern on ECG", "Fifth UDMI §13, Table 5")); }
+  if(hasEkg("ischemia")){ trail.push(metLine(true, "New ischemic ECG changes (transient ST-elevation, ST-depression, or T-wave inversion)", "Fifth UDMI, Table 5")); }
+  if(hasEkg("qwaves")){ trail.push(metLine(true, "New pathological Q waves", "Fifth UDMI, Table 5")); }
+  if(!ekgAny){ trail.push(metLine(false, "No ischemic ECG changes or new pathological Q waves identified", "Fifth UDMI, Box 3/4")); }
+
+  /* ---------- Chronic injury short-circuits the whole tree ----------
+     A stable elevation without a rise/fall is chronic myocardial injury.
+     The acute-injury criterion is never met, so neither Type 1 nor Type 2
+     MI can be established regardless of anything downstream. */
+  if(tropChronic){
+    return finishClassify("Chronic myocardial injury", "Not an acute event", "neutral", trail,
+      ["A stable troponin elevation with no rise or fall is chronic myocardial injury — the acute injury criterion is not met, so neither Primary (Type 1) nor Secondary (Type 2) MI can be established on this data.",
+       "Common drivers include chronic kidney disease, structural heart disease, heart failure, and infiltrative cardiomyopathy — evaluate along those lines.",
+       (histConfirmed || ekgAny)
+         ? "Ischemic symptoms and/or ECG changes are present despite the stable troponin — repeat serial troponins to look for a superimposed acute rise/fall before excluding an acute event."
+         : "If suspicion for an acute event develops, repeat serial troponins to look for a rise/fall pattern."]);
+  }
+
+  if(!tropAcute){
+    if(!histConfirmed && !ekgAny){
       return finishClassify("Not acute myocardial infarction or injury", "No evidence of ischemia or injury on this data", "success", trail,
         ["Troponin does not meet the injury criterion, and neither history nor ECG shows ischemia — acute MI and myocardial injury are both unlikely on this data.",
          "Reassess for a non-cardiac cause of symptoms, or repeat troponin/ECG if clinical suspicion remains."]);
@@ -1021,8 +1160,26 @@ function classify(){
       ["Serial troponin does not show a rise/fall pattern above the 99th-percentile URL on this data — the biomarker (injury) criterion for MI is not established."]);
   }
 
+  /* ---------- Type 4/5 gate ----------
+     Acute injury within 30 days of a coronary procedure or cardiac surgery is
+     adjudicated against the procedure-related criteria, which carry their own
+     biomarker thresholds. This tool implements Types 1 and 2 only, so it says
+     so explicitly rather than silently returning a Type 1/2 verdict. */
+  if(state.recentProcedure === null){
+    return finishClassify("Diagnosis incomplete", "Answer the remaining question to continue", "neutral", trail, []);
+  }
+  if(state.recentProcedure === true){
+    trail.push(metLine(true, "Coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — procedure-related MI (Types 4a, 4b, 4c and 5)"));
+    return finishClassify("Procedure-related MI", "Type 4 or 5 — outside this tool's scope", "warning", trail,
+      ["Acute myocardial injury following a recent coronary procedure or cardiac surgery is adjudicated as a procedure-related infarction — Type 4a (PCI-related), 4b (stent thrombosis), 4c (restenosis), or Type 5 (CABG-related) — rather than Type 1 or Type 2.",
+       "Those types carry their own biomarker thresholds and supporting-evidence requirements, which this tool does not implement. Adjudicate against the procedure-related criteria directly.",
+       "If the event is judged unrelated to the procedure, answer No to that question to re-enter the Type 1 / Type 2 pathway."]);
+  }
+  trail.push(metLine(false, "No coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — rules out procedure-related Types 4a/4b/4c and 5"));
+
+  /* ---------- alternative-condition gate ---------- */
   if(state.altCondition === null){
-    if(!histConfirmed && state.ekg === "none"){
+    if(!histConfirmed && !ekgAny){
       return finishClassify("Acute myocardial injury diagnosed", "Identify the demand-ischemia driver", "warning", trail,
         ["Troponin meets the injury criterion, but neither history nor ECG shows ischemia — this establishes myocardial injury, not yet infarction.",
          "Focus now on drivers of acute myocardial demand-related ischemia (e.g. anemia, hypotension/shock, tachy- or bradyarrhythmia, hypoxemia, severe hypertension, sepsis) to determine whether this is a Secondary (Type 2) MI.",
@@ -1031,41 +1188,96 @@ function classify(){
     return finishClassify("Diagnosis incomplete", "Answer the remaining question to continue", "neutral", trail, []);
   }
 
+  /* ---------- imaging-derived facts ---------- */
   var pathologyFound = state.imaging.pathology && state.imaging.pathology !== "none";
   var athero = state.imaging.atherosclerosis;   // null | 'none' | 'nonobstructive' | 'obstructive'
   var obstructive = athero === "obstructive";
   var nonobstructive = athero === "nonobstructive";
-  var rwma = state.imaging.rwma === true;
-  var anyImagingDone = (state.imaging.coronaryModality !== "none") || (state.imaging.anatomicalModality !== "none");
+  var rwma = state.imaging.rwma === "new";
+  var rwmaChronic = state.imaging.rwma === "chronic";
+  var coronaryDone = state.imaging.coronaryModality !== "none";
+  var anatomicalDone = state.imaging.anatomicalModality !== "none";
+  var anyImagingDone = coronaryDone || anatomicalDone;
+  var discordant = state.imaging.territory === "discordant";
+  var concordant = state.imaging.territory === "concordant";
 
-  /* ---------- SECONDARY MI PATHWAY ---------- */
+  if(rwmaChronic){
+    trail.push(assumedLine("Wall-motion abnormality reported as old/chronic — established scar is not evidence of an acute ischemic event", "Fifth UDMI, Box 3/4 — only a new or presumed-new abnormality in an ischemic pattern qualifies"));
+  }
+
+  /* Coronary evaluation is what rules an obstructive or acute-coronary
+     substrate in or out. Without it, nothing below may claim to have
+     excluded one, and no MINOCA call is possible. */
+  function coronaryNotAssessedLine(){
+    return notAssessedLine("Obstructive CAD / acute coronary pathology — coronary evaluation not performed", "Fifth UDMI, Box 3/4 — cannot be scored without direct visualization of the coronary arteries");
+  }
+  function anatomicalNotAssessedLine(){
+    return notAssessedLine("New RWMA / loss of viable myocardium — anatomical evaluation not performed", "Fifth UDMI, Box 3/4 — cannot be scored without wall-motion or viability imaging");
+  }
+
+  /* ---------- SECONDARY (TYPE 2) MI PATHWAY ---------- */
   if(state.altCondition){
     trail.push(metLine(true, "Alternative acute condition present, capable of O₂ supply–demand imbalance", "Fifth UDMI, Box 4"));
+    if(state.altSeverity === "significant"){
+      trail.push(metLine(true, "Condition graded significant — plausibly severe enough to produce demand-related ischemia", "Fifth UDMI, Box 4"));
+    } else if(state.altSeverity === "mild"){
+      trail.push(assumedLine("Condition graded mild — less likely on its own to produce a supply–demand mismatch sufficient to infarct myocardium", "Fifth UDMI, Box 4 — the condition must be capable of causing ischemia"));
+    }
     var upgrade = state.knownCAD === true;
-    trail.push(metLine(upgrade, "Known CAD, or strong clinical suspicion from extent of ECG ischemia/troponin elevation", "Fifth UDMI, Box 4"));
+    trail.push(metLine(upgrade, "Known coronary artery disease", "Fifth UDMI, Box 4 — raises the prior probability of a demand-related infarct"));
 
     if(pathologyFound){
       trail.push(metLine(true, "Imaging shows an acute coronary pathology → RECLASSIFY as Primary MI", "Fifth UDMI, Box 4"));
       return finishClassify("Reclassified: Primary MI", "Confirmed", "critical", trail,
         ["This case meets Primary MI criteria on imaging — reclassify accordingly and manage as Primary MI."]);
     }
-    trail.push(metLine(obstructive, "Obstructive CAD (≥70% angiographic, or ≥50% flow-limiting) without an acute coronary pathology", "Fifth UDMI, Box 4"));
-    if(nonobstructive){
-      trail.push(assumedLine("Non-obstructive atherosclerosis noted — below the obstructive threshold, so it doesn't satisfy this criterion, but it's a possible substrate for plaque erosion", "Consider intracoronary imaging (IVUS/OCT) if suspicion for a primary coronary event persists"));
+
+    if(coronaryDone){
+      trail.push(metLine(obstructive, "Obstructive CAD (≥70% angiographic, or ≥50% flow-limiting) without an acute coronary pathology", "Fifth UDMI, Box 4"));
+      if(nonobstructive){
+        trail.push(assumedLine("Non-obstructive atherosclerosis noted — below the obstructive threshold, so it doesn't satisfy this criterion, but it's a possible substrate for plaque erosion", "Consider intracoronary imaging (IVUS/OCT) if suspicion for a primary coronary event persists"));
+      }
+    } else {
+      trail.push(coronaryNotAssessedLine());
     }
-    trail.push(metLine(rwma, "OR new RWMA / absence of viable myocardium in ischemic pattern", "Fifth UDMI, Box 4"));
+    if(anatomicalDone){
+      trail.push(metLine(rwma, "New RWMA / loss of viable myocardium in an ischemic pattern", "Fifth UDMI, Box 4"));
+    } else {
+      trail.push(anatomicalNotAssessedLine());
+    }
 
     if(obstructive || rwma){
+      if(discordant){
+        trail.push(assumedLine("The coronary lesion and the wall-motion abnormality involve different territories — the lesion may be a bystander rather than the culprit", "Territory concordance is what links a lesion to the event"));
+        return finishClassify("Secondary MI", "Likely", "warning", trail,
+          ["A qualifying substrate was found, but the coronary lesion and the wall-motion abnormality are in different territories — the lesion may be a bystander rather than the culprit.",
+           "Identify the true culprit territory before finalising, then treat/stabilise the underlying acute condition.",
+           "Refer to cardiac rehabilitation — Secondary MI patients are under-referred today despite comparable benefit."]);
+      }
+      if(concordant){
+        trail.push(metLine(true, "Coronary lesion and wall-motion abnormality involve the same territory — the lesion is a plausible culprit", "Territory concordance"));
+      }
       return finishClassify("Secondary MI", "Confirmed", "critical", trail,
         ["Treat the underlying acute condition.","Refer to cardiac rehabilitation — Secondary MI patients are under-referred today despite comparable benefit."]);
     }
+
+    var ischemicEvidence = histConfirmed || ekgAny;
+
     if(anyImagingDone){
-      var ischemicEvidence = histConfirmed || state.ekg !== "none";
       if(ischemicEvidence){
         trail.push(assumedLine("Troponin and ischemic-evidence criteria for MI are both met independent of imaging — imaging did not confirm a Type 2 (obstructive CAD/RWMA) or Type 1 (acute coronary pathology) mechanism", "Fifth UDMI, Box 3/4 — imaging can under-detect small or non-obstructive events"));
         return finishClassify("Myocardial injury confirmed", "Mechanism undetermined", "warning", trail,
-          ["Troponin and clinical/ECG criteria for myocardial infarction are both met, but imaging did not confirm an obstructive CAD or RWMA substrate for Secondary (Type 2) MI, and no acute coronary pathology was found to reclassify as Primary (Type 1) MI.",
-           "Coronary and anatomical imaging can under-detect small or non-obstructive events — reconsider a MINOCA-style Type 1 workup (e.g., intracoronary imaging with IVUS/OCT) if suspicion for a primary coronary event persists, or continue managing the alternative acute condition as the presumed driver."]);
+          ["Troponin and clinical/ECG criteria for myocardial infarction are both met, but the imaging performed did not confirm an obstructive CAD or RWMA substrate for Secondary (Type 2) MI, and no acute coronary pathology was found to reclassify as Primary (Type 1) MI.",
+           coronaryDone
+             ? "Coronary and anatomical imaging can under-detect small or non-obstructive events — reconsider a MINOCA-style Type 1 workup (e.g. intracoronary imaging with IVUS/OCT) if suspicion for a primary coronary event persists, or continue managing the alternative acute condition as the presumed driver."
+             : "Coronary evaluation was not performed, so an obstructive or acute coronary substrate has not actually been ruled out — obtain invasive angiography or CCTA before settling on the alternative acute condition as the driver."]);
+      }
+      if(!coronaryDone){
+        trail.push(assumedLine("Myocardial injury (troponin) criterion remains met, and no ischemic evidence has been found so far — but the coronary arteries have not been visualised, so a Type 2 substrate has not been ruled out", "Fifth UDMI, Box 4 — exclusion requires an adequate workup"));
+        return finishClassify("Myocardial Injury", "Workup incomplete", "warning", trail,
+          ["Myocardial injury (troponin) is present with no clinical, ECG, or anatomical evidence of ischemia — but coronary evaluation was never performed, so obstructive CAD, the principal Type 2 substrate, has not been excluded.",
+           "Obtain coronary evaluation (invasive angiography or CCTA) before excluding Secondary MI.",
+           "If a coronary event is genuinely not suspected, work up the alternative etiology of the troponin elevation instead (inflammation, hemodynamic/catecholamine stress, toxicity, trauma)."]);
       }
       trail.push(assumedLine("Myocardial injury (troponin) criterion remains met — what's excluded here is a Secondary (Type 2) MI specifically, since no ischemic evidence was found to attribute it to", "Fifth UDMI §5 vs Box 4 — injury without ischemic evidence is myocardial injury, not infarction"));
       var secExcludedNext = nonobstructive
@@ -1074,17 +1286,33 @@ function classify(){
       return finishClassify("Myocardial Injury", "Secondary MI Excluded", "warning", trail,
         ["Myocardial injury (troponin) is still present — what's excluded here is a Secondary (Type 2) MI specifically, since no clinical, ECG, or imaging evidence of ischemia was found to attribute it to.", secExcludedNext]);
     }
-    return finishClassify("Secondary MI", upgrade ? "Likely" : "Considered", "warning", trail,
-      ["Treat/stabilize the underlying acute condition first, unless persistent/recurrent ischemia makes Primary MI a plausible differential — in that case, do not defer angiography.","Add imaging to move this from an impression toward a confirmed or excluded diagnosis."]);
+
+    /* No imaging at all. Ischemic evidence is still required — troponin plus a
+       competing acute condition is myocardial injury attributable to that
+       condition, not by itself a Type 2 infarction. */
+    if(!ischemicEvidence){
+      return finishClassify("Acute myocardial injury diagnosed", "No ischemic evidence — not Type 2 MI on this data", "warning", trail,
+        ["Troponin meets the acute injury criterion and a qualifying acute condition is present, but there is no clinical, ECG, or imaging evidence of ischemia. Box 4 requires evidence of ischemia for a Secondary (Type 2) MI — troponin elevation alongside an acute illness is not sufficient on its own.",
+         "On this data this is myocardial injury attributable to the acute condition (sepsis, inflammation, catecholamine or hemodynamic stress), not an infarction.",
+         "If a Type 2 MI is genuinely suspected, obtain serial ECGs and coronary and/or anatomical evaluation to look for ischemic evidence."]);
+    }
+    return finishClassify("Secondary MI", (upgrade && state.altSeverity !== "mild") ? "Likely" : "Considered", "warning", trail,
+      ["Treat/stabilize the underlying acute condition first, unless persistent/recurrent ischemia makes Primary MI a plausible differential — in that case, do not defer angiography.",
+       "Add imaging to move this from an impression toward a confirmed or excluded diagnosis."]);
   }
 
-  /* ---------- PRIMARY MI PATHWAY ---------- */
-  if(state.ekg === "stemi"){
-    return finishClassify("Primary MI", pathologyFound || rwma ? "Confirmed (working Dx: STEMI)" : "Likely (working Dx: STEMI)", "critical", trail,
+  /* ---------- PRIMARY (TYPE 1) MI PATHWAY ---------- */
+  /* Pre-catheterisation STEMI is emergent and diagnostic on the ECG alone —
+     reperfusion cannot wait for imaging. Once the coronaries have actually
+     been visualised, the angiogram governs instead: a clean study points to a
+     STEMI mimic rather than a Type 1 event, so the short-circuit is limited
+     to the pre-angiography case. */
+  if(isStemi && !coronaryDone){
+    return finishClassify("Primary MI", (pathologyFound || rwma) ? "Confirmed (working Dx: STEMI)" : "Likely (working Dx: STEMI)", "critical", trail,
       ["Activate your institution's STEMI/reperfusion protocol without delay.","Do not wait for imaging confirmation before activating the reperfusion pathway."]);
   }
 
-  if(state.ekg === "none"){
+  if(!ekgAny){
     if(histConfirmed){
       trail.push(assumedLine("Diagnosis relies on history and troponin alone at this point — ECG does not show ischemic changes", "Consider serial ECGs and imaging before finalizing"));
     } else {
@@ -1092,27 +1320,50 @@ function classify(){
     }
   }
 
-  /* No ischemic evidence of ANY kind (clinical, ECG, or imaging) — troponin
-     alone never establishes infarction on its own, per Fifth UDMI. Imaging
-     findings (obstructive CAD, RWMA, an identified acute coronary pathology)
-     count as ischemic evidence too, so this only fires when none of those
-     are present either. */
-  var primaryIschemicEvidence = histConfirmed || (state.ekg !== "none") || pathologyFound || rwma || obstructive;
+  if(coronaryDone){
+    trail.push(metLine(obstructive || pathologyFound, "Obstructive CAD or an acute coronary pathology on coronary evaluation", "Fifth UDMI, Box 3"));
+  } else {
+    trail.push(coronaryNotAssessedLine());
+  }
+  if(anatomicalDone){
+    trail.push(metLine(rwma, "New RWMA / loss of viable myocardium in an ischemic pattern", "Fifth UDMI, Box 3"));
+  } else {
+    trail.push(anatomicalNotAssessedLine());
+  }
+
+  /* No ischemic evidence of ANY kind — clinical, ECG, or imaging. Troponin
+     alone never establishes infarction. */
+  var primaryIschemicEvidence = histConfirmed || ekgAny || pathologyFound || rwma || obstructive;
   if(!primaryIschemicEvidence){
-    if(anyImagingDone){
+    if(coronaryDone){
       return finishClassify("Myocardial Injury", "Primary MI Excluded", "warning", trail,
-        ["Myocardial injury (troponin) is present, but no ischemic evidence was found — no supportive history, no ECG changes, and imaging did not show obstructive CAD, an acute coronary pathology, or RWMA/viability loss.",
+        ["Myocardial injury (troponin) is present, but no ischemic evidence was found anywhere — no supportive history, no ECG changes, and coronary evaluation showed neither obstructive CAD nor an acute coronary pathology.",
          "Determine the alternative etiology of the troponin elevation, or reassess for silent/atypical ischemia if clinical suspicion for a coronary event persists."]);
+    }
+    if(anyImagingDone){
+      return finishClassify("Myocardial Injury", "Workup incomplete", "warning", trail,
+        ["Myocardial injury (troponin) is present with no supportive history, no ECG changes, and no new wall-motion abnormality — but coronary evaluation was never performed, so an obstructive or acute coronary substrate has not been ruled out.",
+         "Obtain coronary evaluation (invasive angiography or CCTA) before excluding a Primary (Type 1) MI."]);
     }
     return finishClassify("Acute myocardial injury diagnosed", "Identify the ischemic driver", "warning", trail,
       ["Troponin meets the injury criterion, but neither history nor ECG shows ischemia, and no alternative acute condition was identified — this establishes myocardial injury, not yet infarction.",
-       "Obtain coronary and/or anatomical imaging to look for an acute coronary substrate, or reassess symptoms/ECG if clinical suspicion for MI persists."]);
+       "Obtain coronary and/or anatomical evaluation to look for an acute coronary substrate, or reassess symptoms/ECG if clinical suspicion for MI persists."]);
   }
 
   if(pathologyFound || rwma){
+    if(discordant && !pathologyFound){
+      trail.push(assumedLine("The coronary lesion and the wall-motion abnormality involve different territories — the lesion may be a bystander rather than the culprit", "Territory concordance is what links a lesion to the event"));
+      return finishClassify("Primary MI", "Likely", "warning", trail,
+        ["A new wall-motion abnormality is present, but it lies in a different territory from the coronary lesion seen — that lesion may be a bystander rather than the culprit.",
+         "Identify the true culprit before finalising: review the angiogram for a second lesion, and consider intracoronary imaging (IVUS/OCT) or CMR to match the injury to its supply territory."]);
+    }
+    if(concordant){
+      trail.push(metLine(true, "Coronary lesion and wall-motion abnormality involve the same territory — the lesion is a plausible culprit", "Territory concordance"));
+    }
     return finishClassify("Primary MI", "Confirmed", "critical", trail,
       ["Document confirmed Primary MI with mechanism.","Initiate guideline-directed secondary prevention and discuss shared decision-making per patient-education needs."]);
   }
+
   if(obstructive){
     trail.push(assumedLine("Obstructive CAD (≥70% angiographic, or ≥50% flow-limiting) found on coronary imaging, without a separately identified acute pathology or RWMA", "Fifth UDMI, Box 3 — obstructive disease is a plausible Type 1 substrate on its own; this is not MINOCA, which by definition requires non-obstructive coronary arteries"));
     return finishClassify("Primary MI", "Likely", "warning", trail,
@@ -1120,20 +1371,38 @@ function classify(){
        "Correlate the angiogram for a culprit lesion — complex/eccentric morphology, thrombus, haziness, or ulceration — to confirm the acute mechanism.",
        "This is not MINOCA: significant obstructive disease was found, which by definition excludes that diagnosis."]);
   }
-  if(anyImagingDone){
+
+  /* MINOCA requires the coronary arteries to have actually been visualised and
+     found non-obstructive. An anatomical study alone can never establish it. */
+  if(coronaryDone){
     if(nonobstructive){
       trail.push(assumedLine("Non-obstructive atherosclerosis noted on imaging — a possible substrate for plaque erosion even without flow-limiting stenosis", "Consider intracoronary imaging (IVUS/OCT) before broadening the MINOCA workup"));
     }
     var minocaNext = nonobstructive
       ? "Non-obstructive atherosclerosis was seen — consider intracoronary imaging (IVUS/OCT) for plaque rupture or erosion before broadening the MINOCA workup."
-      : "Coronary arteries did not show significant atherosclerosis — CMR is the priority to evaluate for myocarditis, Takotsubo, or another cardiomyopathy.";
+      : "Coronary evaluation showed no significant atherosclerosis — CMR is the priority to evaluate for myocarditis, Takotsubo, or another cardiomyopathy.";
+    if(isStemi){
+      return finishClassify("STEMI with non-obstructive coronaries", "Consider MINOCA or a STEMI mimic", "warning", trail,
+        ["A STEMI pattern with a non-obstructive coronary evaluation and no acute coronary pathology — this is MINOCA territory, and the STEMI mimics belong squarely in the differential: Takotsubo syndrome, myocarditis, and pericarditis above all.",
+         minocaNext,
+         "Arrange CMR within 2 weeks — diagnostic yield for distinguishing these is highest in this window."]);
+    }
     return finishClassify("Primary MI — consider MINOCA", "Working diagnosis", "warning", trail,
-      ["Neither an acute coronary pathology nor new RWMA/viability loss was found on imaging — consider MINOCA (myocardial injury with non-obstructive coronary arteries) as the working diagnosis.", minocaNext, "Arrange CMR within 2 weeks — diagnostic yield is highest in this window."]);
+      ["Coronary evaluation showed neither an acute coronary pathology nor obstructive disease, and no new RWMA/viability loss was found — consider MINOCA (myocardial infarction with non-obstructive coronary arteries) as the working diagnosis.",
+       minocaNext,
+       "Arrange CMR within 2 weeks — diagnostic yield is highest in this window."]);
   }
+
+  if(anatomicalDone){
+    return finishClassify("Primary MI", "Likely", "warning", trail,
+      ["Clinical and/or ECG criteria for infarction are met. Anatomical evaluation showed no new RWMA or viability loss — but the coronary arteries were never visualised, so neither obstructive disease nor an acute coronary pathology has been ruled out.",
+       "MINOCA cannot be diagnosed without coronary imaging — obtain invasive angiography or CCTA before considering that pathway.",
+       "A normal wall-motion study does not exclude infarction: small or non-transmural events are frequently missed."]);
+  }
+
   return finishClassify("Primary MI", "Likely", "warning", trail,
     ["Pursue coronary angiography and/or cardiac imaging if available and appropriate.","If imaging is unavailable or inappropriate, diagnosis may be made on clinical/ECG/biomarker grounds alone."]);
 }
-
 /* ============================================================
    RESULT SCREEN
    ============================================================ */
@@ -1150,8 +1419,11 @@ function renderResult(){
   trail.innerHTML = "";
   r.trail.forEach(function(line){
     var li = document.createElement("li");
-    var iconName = line.state === "met" ? "check" : (line.state === "unmet" ? "x" : "dot");
-    var flag = line.state === "assumed" ? '<span class="tflag">assumed</span>' : "";
+    var iconName = line.state === "met" ? "check"
+      : line.state === "unmet" ? "x"
+      : line.state === "unknown" ? "dash" : "dot";
+    var flag = line.state === "assumed" ? '<span class="tflag">assumed</span>'
+      : line.state === "unknown" ? '<span class="tflag tflag-muted">not assessed</span>' : "";
     li.innerHTML = '<span class="tstate '+line.state+'">'+icon(iconName)+'</span>'+
       '<span class="ttext">'+line.text+flag+'<span class="tsrc">'+line.src+'</span></span>';
     trail.appendChild(li);
@@ -1171,7 +1443,9 @@ document.getElementById("result-export").addEventListener("click", function(){
   lines.push("");
   lines.push("Reasoning trail:");
   r.trail.forEach(function(l){
-    var tag = l.state === "met" ? "MET" : (l.state === "unmet" ? "NOT MET" : "ASSUMED");
+    var tag = l.state === "met" ? "MET"
+      : l.state === "unmet" ? "NOT MET"
+      : l.state === "unknown" ? "NOT ASSESSED" : "ASSUMED";
     lines.push("- ["+tag+"] "+l.text+" ("+l.src+")");
   });
   lines.push("");

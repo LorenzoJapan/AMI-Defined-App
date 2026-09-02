@@ -7,29 +7,49 @@ implementation of the Fifth Universal Definition of Myocardial Infarction
 criteria. Every case is synthetic and purely categorical — no real patient
 data of any kind is used or required.
 
-There have been four validation passes so far, all at 300/300 (100%)
-agreement with zero mismatches:
+The suite covers the app's full outcome space — ten distinct verdicts, not
+just the headline three:
+
+| bucket | meaning |
+| --- | --- |
+| `primary_mi` | Type 1 MI (any tier, including MINOCA working diagnosis) |
+| `secondary_mi` | Type 2 MI (any tier) |
+| `secondary_mi_excluded` | injury present, Type 2 excluded on an adequate workup |
+| `myocardial_injury_primary_excluded` | injury present, Type 1 excluded on an adequate workup |
+| `myocardial_injury_undetermined` | MI criteria met, mechanism not established |
+| `myocardial_injury` | acute injury, no ischemic evidence, no imaging yet |
+| `workup_incomplete` | coronaries never visualised — nothing can be excluded |
+| `chronic_injury` | stable troponin elevation, no rise/fall |
+| `procedure_related` | Type 4/5, routed out of scope |
+| `stemi_nonobstructive` | STEMI with a clean angiogram — MINOCA / mimic territory |
+
+Three generators feed the same harness:
 
 1. **Prevalence-weighted** (`generate_cases.py`) — inputs sampled at roughly
    realistic prevalence, then classified by both the app and the oracle.
-2. **Re-run after a labeling fix** (same generator) — confirms a change to
-   how the app distinguishes "Secondary MI excluded" from "myocardial injury,
-   mechanism undetermined."
-3. **Coverage-stratified** (`generate_cases_stratified.py`) — sampling
-   weights deliberately shifted toward variety (obstructive vs.
-   non-obstructive CAD, every acute-pathology finding, competing-condition
-   present/absent, RWMA present/absent) rather than real-world prevalence.
-4. **Category-targeted** (`generate_cases_by_category.py`) — the strictest
-   pass: for each of the app's four positive diagnostic categories, the
-   exact clinical constraints required to produce that category were derived
-   *first*, and 75 cases per category were then engineered to satisfy them —
-   rather than generating inputs and classifying them after the fact.
+2. **Coverage-stratified** (`generate_cases_stratified.py`) — sampling weights
+   deliberately shifted toward variety rather than real-world prevalence.
+3. **Category-targeted** (`generate_cases_by_category.py`) — the strictest
+   pass: for each of the ten outcomes, the exact clinical constraints required
+   to produce it are derived *first*, and cases are then engineered to satisfy
+   them. Generator intent is cross-checked against `oracle.py` before the app
+   is involved at all, so a disagreement between the two shows up as a
+   generation-time failure rather than a silent test that proves nothing.
+
+All three currently pass 300/300 with zero mismatches.
 
 ## How it works
 
 - `oracle.py` — an independent Python re-implementation of the classification
   logic, written from the Fifth UDMI criteria directly (not copied from the
   app's JavaScript), used as ground truth.
+- `buckets.py` — the single shared app-output → bucket mapping, imported by
+  both comparison scripts so they can never drift apart.
+- `shape.py` — state-shape helpers: `to_new_shape` migrates a case written in
+  the original flat shape onto the current one, and the `sample_*` helpers let
+  the random generators exercise the newer dimensions (troponin rise/fall vs
+  stable, multi-select ECG, the Type 4/5 gate, RWMA new vs old, territory
+  concordance).
 - `generate_cases*.py` — produce `cases.json`, a list of 300 case objects
   shaped exactly like the app's internal `state` object.
 - `run_app.js` — runs every case through the app's **actual, live**
@@ -61,7 +81,8 @@ cd validation
 # 1. Generate a case set (pick one)
 python3 generate_cases.py                 # prevalence-weighted
 python3 generate_cases_stratified.py      # coverage-stratified
-python3 generate_cases_by_category.py     # category-targeted
+python3 generate_cases_by_category.py     # category-targeted (also self-checks
+                                          # its own targets against oracle.py)
 
 # 2. Run every case through the real app
 node run_app.js

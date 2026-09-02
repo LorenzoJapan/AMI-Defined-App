@@ -22,13 +22,16 @@ window.__runOracleCase = function(caseData){
   state.criteria.history = caseData.criteria.history;
   state.criteria.troponin = caseData.criteria.troponin;
   state.ekg = caseData.ekg;
+  state.recentProcedure = caseData.recentProcedure;
   state.altCondition = caseData.altCondition;
+  state.altSeverity = caseData.altSeverity;
   state.knownCAD = caseData.knownCAD;
   state.imaging.coronaryModality = caseData.imaging.coronaryModality;
   state.imaging.atherosclerosis = caseData.imaging.atherosclerosis;
   state.imaging.pathology = caseData.imaging.pathology;
   state.imaging.anatomicalModality = caseData.imaging.anatomicalModality;
   state.imaging.rwma = caseData.imaging.rwma;
+  state.imaging.territory = caseData.imaging.territory;
   var r = classify();
   return { category: r.category, tier: r.tier, tone: r.tone, tierClass: r.tierClass };
 };

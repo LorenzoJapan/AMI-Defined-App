@@ -1,40 +1,51 @@
 """
-300 cases whose ground-truth category is fixed BY CONSTRUCTION -- 75 cases
-each, independently engineered to satisfy the exact clinical constraints for
-Primary MI, Secondary MI, Secondary MI excluded, and Myocardial injury with
-mechanism undetermined -- rather than sampled randomly and classified after
-the fact. Every input combination that isn't load-bearing for the target
-category (ECG pattern, which modality was used, which specific pathology,
-known-CAD, etc.) is still varied for realism and coverage.
+300 cases whose ground-truth category is fixed BY CONSTRUCTION -- each block
+independently engineered to satisfy the exact clinical constraints for one
+outcome, rather than sampled randomly and classified after the fact. Every
+input that isn't load-bearing for the target category (which ECG findings,
+which modality, which specific pathology, known-CAD, severity, etc.) is still
+varied for realism and coverage.
 
 The constraints below are derived directly from the Fifth UDMI Box 3/4
-criteria (the same reasoning in oracle.py, restated here as generation rules
-rather than a classifier) -- independent of the app's own code. All fields
-require the troponin injury criterion to be met (every case here is
-troponin-positive), since none of these four target categories are reachable
-without it.
+criteria (the same reasoning as oracle.py, restated here as generation rules
+rather than as a classifier) -- independent of the app's own code.
+
+Outcome space covered (300 total):
+    primary_mi                          60
+    secondary_mi                        48
+    secondary_mi_excluded               36
+    myocardial_injury_undetermined      36
+    myocardial_injury_primary_excluded  24
+    workup_incomplete                   24
+    myocardial_injury                   24
+    chronic_injury                      18
+    procedure_related                   18
+    stemi_nonobstructive                12
 
 No real patient data of any kind.
 """
 import json
 import random
+from collections import Counter
 
-SEED = 1788318929
+SEED = 1788371500
 rng = random.Random(SEED)
 
-EKG_NON_STEMI = ["ischemia", "qwaves", "none"]
 PATHOLOGY_VALUES = [
     "atherothrombosis", "scad", "vasospasm", "embolism",
     "restenosis_gt30", "stent_thrombosis_gt30", "graft_failure_gt30",
 ]
 
 
-def base(hist, ekg, alt, known_cad, coronary_modality, atherosclerosis, pathology,
-         anatomical_modality, rwma):
+def base(hist, trop, ekg, recent_procedure, alt, alt_severity, known_cad,
+         coronary_modality, atherosclerosis, pathology,
+         anatomical_modality, rwma, territory=None):
     return {
-        "criteria": {"history": hist, "troponin": True},
+        "criteria": {"history": hist, "troponin": trop},
         "ekg": ekg,
+        "recentProcedure": recent_procedure,
         "altCondition": alt,
+        "altSeverity": alt_severity,
         "knownCAD": known_cad,
         "imaging": {
             "coronaryModality": coronary_modality,
@@ -42,172 +53,235 @@ def base(hist, ekg, alt, known_cad, coronary_modality, atherosclerosis, patholog
             "pathology": pathology,
             "anatomicalModality": anatomical_modality,
             "rwma": rwma,
+            "territory": territory,
         },
     }
 
 
-# ---- Coronary-evaluation building blocks (pathology_found / obstructive as noted) ----
+# ---- ECG building blocks (multi-select: a list of findings) ----
+def ekg_none():
+    return []
+
+def ekg_ischemic_no_stemi():
+    """Non-empty, no STEMI -- ischemic evidence present."""
+    return rng.choice([["ischemia"], ["qwaves"], ["ischemia", "qwaves"]])
+
+def ekg_with_stemi():
+    extra = rng.choice([[], ["ischemia"], ["qwaves"], ["ischemia", "qwaves"]])
+    return ["stemi"] + extra
+
+def ekg_any():
+    return rng.choice([ekg_none(), ekg_ischemic_no_stemi(), ekg_with_stemi()])
+
+
+# ---- Coronary-evaluation building blocks ----
 def coronary_with_pathology():
-    """pathology_found = True (any coronary modality, any atherosclerosis grade that admits a pathology finding)."""
-    modality = rng.choice(["angiography", "ccta"])
-    athero = rng.choice(["nonobstructive", "obstructive"])
-    pathology = rng.choice(PATHOLOGY_VALUES)
-    return modality, athero, pathology
+    """pathology_found = True."""
+    return rng.choice(["angiography", "ccta"]), rng.choice(["nonobstructive", "obstructive"]), rng.choice(PATHOLOGY_VALUES)
 
 def coronary_obstructive_no_pathology():
-    """obstructive = True, pathology_found = False."""
-    modality = rng.choice(["angiography", "ccta"])
-    return modality, "obstructive", "none"
+    return rng.choice(["angiography", "ccta"]), "obstructive", "none"
 
 def coronary_nonobstructive_no_pathology():
-    """obstructive = False, pathology_found = False (substrate seen but not flow-limiting)."""
-    modality = rng.choice(["angiography", "ccta"])
-    return modality, "nonobstructive", "none"
+    return rng.choice(["angiography", "ccta"]), "nonobstructive", "none"
 
 def coronary_clean_done():
-    """Coronary study done, no atherosclerosis at all -- pathology_found = False, obstructive = False."""
-    modality = rng.choice(["angiography", "ccta"])
-    return modality, "none", "none"
+    return rng.choice(["angiography", "ccta"]), "none", "none"
+
+def coronary_negative_done():
+    """Coronary study performed, nothing qualifying found."""
+    return rng.choice([coronary_clean_done, coronary_nonobstructive_no_pathology])()
 
 def coronary_not_done():
     return "none", None, "none"
 
 
 # ---- Anatomical-evaluation building blocks ----
-def anatomical_rwma_positive():
-    return rng.choice(["echo", "cmr", "nuclear"]), True
+def anatomical_rwma_new():
+    return rng.choice(["echo", "cmr", "nuclear"]), "new"
 
 def anatomical_rwma_negative():
-    return rng.choice(["echo", "cmr", "nuclear"]), False
+    """Study performed; either nothing, or an old/chronic abnormality that does not count."""
+    return rng.choice(["echo", "cmr", "nuclear"]), rng.choice(["no", "chronic"])
 
 def anatomical_not_done():
     return "none", None
 
 
-def any_imaging_done(coronary_modality, anatomical_modality):
-    return coronary_modality != "none" or anatomical_modality != "none"
+def severity():
+    return rng.choice(["mild", "significant"])
+
+def territory_for(athero, rwma):
+    """The app only asks about concordance when there is a lesion AND a new RWMA."""
+    if rwma == "new" and athero in ("obstructive", "nonobstructive"):
+        return rng.choice([None, "unknown", "concordant", "discordant"])
+    return None
 
 
 cases = []
 
 # ======================================================================
-# CATEGORY A: PRIMARY MI (75 cases) -- altCondition = False, troponin+
+# A. PRIMARY MI (60) -- alt=False, acute troponin, no recent procedure
 # ======================================================================
-# A1 (19): STEMI shortcut -- diagnostic on the ECG pattern alone, imaging
-#          irrelevant to the category (though it does change the tier text).
-for _ in range(19):
-    hist = rng.random() < 0.5
-    cm, ath, path = rng.choice([coronary_with_pathology, coronary_obstructive_no_pathology,
-                                 coronary_nonobstructive_no_pathology, coronary_clean_done,
-                                 coronary_not_done])()
-    am, rwma = rng.choice([anatomical_rwma_positive, anatomical_rwma_negative, anatomical_not_done])()
-    cases.append(("primary_mi", base(hist, "stemi", False, None, cm, ath, path, am, rwma)))
+# A1 (12): pre-catheterization STEMI -- diagnostic on the ECG alone.
+for _ in range(12):
+    am, rwma = rng.choice([anatomical_rwma_new, anatomical_rwma_negative, anatomical_not_done])()
+    cases.append(("primary_mi", base(rng.random() < 0.5, "acute", ekg_with_stemi(), False, False, None, None,
+                                     "none", None, "none", am, rwma)))
 
-# A2 (19): Confirmed via imaging -- an acute coronary pathology identified,
-#          OR new RWMA/viability loss, on a non-STEMI ECG.
-for _ in range(19):
-    hist = rng.random() < 0.5
-    ekg = rng.choice(EKG_NON_STEMI)
-    if rng.random() < 0.5:
-        cm, ath, path = coronary_with_pathology()
-        am, rwma = rng.choice([anatomical_rwma_positive, anatomical_rwma_negative, anatomical_not_done])()
-    else:
-        cm, ath, path = rng.choice([coronary_obstructive_no_pathology, coronary_nonobstructive_no_pathology,
-                                     coronary_clean_done, coronary_not_done])()
-        am, rwma = anatomical_rwma_positive()
-    cases.append(("primary_mi", base(hist, ekg, False, None, cm, ath, path, am, rwma)))
+# A2 (12): acute coronary pathology identified on coronary evaluation.
+for _ in range(12):
+    cm, ath, path = coronary_with_pathology()
+    am, rwma = rng.choice([anatomical_rwma_new, anatomical_rwma_negative, anatomical_not_done])()
+    cases.append(("primary_mi", base(rng.random() < 0.5, "acute", ekg_any(), False, False, None, None,
+                                     cm, ath, path, am, rwma, territory_for(ath, rwma))))
 
-# A3 (19): MINOCA working diagnosis -- imaging was done but showed neither an
-#          acute coronary pathology nor RWMA/viability loss. Requires SOME
-#          clinical or ECG ischemic evidence -- with none at all, a negative
-#          imaging workup is "Myocardial Injury / Primary MI Excluded"
-#          instead (that's Category E below), not MINOCA.
-for _ in range(19):
-    hist = rng.random() < 0.5
-    ekg = rng.choice(EKG_NON_STEMI)
-    if not hist and ekg == "none":
-        ekg = rng.choice(["ischemia", "qwaves"])
-    cm, ath, path = rng.choice([coronary_not_done, coronary_clean_done,
-                                 coronary_nonobstructive_no_pathology, coronary_obstructive_no_pathology])()
-    am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative])()
-    if not any_imaging_done(cm, am):  # guarantee SOME imaging was actually done
-        am, rwma = anatomical_rwma_negative()
-    cases.append(("primary_mi", base(hist, ekg, False, None, cm, ath, path, am, rwma)))
+# A3 (12): new RWMA / viability loss (no acute pathology).
+for _ in range(12):
+    cm, ath, path = rng.choice([coronary_negative_done, coronary_not_done])()
+    am, rwma = anatomical_rwma_new()
+    ekg = rng.choice([ekg_none(), ekg_ischemic_no_stemi()])   # STEMI handled in A1/J
+    cases.append(("primary_mi", base(rng.random() < 0.5, "acute", ekg, False, False, None, None,
+                                     cm, ath, path, am, rwma, territory_for(ath, rwma))))
 
-# A4 (18): Likely -- clinical/ECG grounds alone, no imaging performed at all.
-# Requires SOME clinical or ECG evidence -- troponin with neither is
-# "Acute myocardial injury diagnosed" instead (Category E below), not MI.
-for _ in range(18):
-    hist = rng.random() < 0.5
-    ekg = rng.choice(EKG_NON_STEMI)
-    if not hist and ekg == "none":
-        ekg = rng.choice(["ischemia", "qwaves"])
-    cases.append(("primary_mi", base(hist, ekg, False, None, "none", None, "none", "none", None)))
+# A4 (12): obstructive CAD without a separately identified acute pathology.
+for _ in range(12):
+    cm, ath, path = coronary_obstructive_no_pathology()
+    am, rwma = rng.choice([anatomical_rwma_negative, anatomical_not_done])()
+    cases.append(("primary_mi", base(rng.random() < 0.5, "acute", rng.choice([ekg_none(), ekg_ischemic_no_stemi()]),
+                                     False, False, None, None, cm, ath, path, am, rwma)))
 
+# A5 (12): clinical/ECG grounds -- no coronary study, so MINOCA is unavailable.
+#          Requires some clinical or ECG evidence, and no STEMI (see A1).
+for _ in range(12):
+    hist = rng.random() < 0.5
+    ekg = ekg_ischemic_no_stemi() if not hist else rng.choice([ekg_none(), ekg_ischemic_no_stemi()])
+    am, rwma = rng.choice([anatomical_rwma_negative, anatomical_not_done])()
+    cases.append(("primary_mi", base(hist, "acute", ekg, False, False, None, None,
+                                     "none", None, "none", am, rwma)))
 
 # ======================================================================
-# CATEGORY B: SECONDARY MI (75 cases) -- altCondition = True, troponin+,
-# no acute coronary pathology found (else it reclassifies to Primary MI)
+# B. SECONDARY MI (48) -- alt=True, no acute coronary pathology
 # ======================================================================
-# B1 (38): Confirmed -- obstructive CAD and/or new RWMA/viability loss.
-for _ in range(38):
-    hist = rng.random() < 0.5
-    ekg = rng.choice(["stemi", "ischemia", "qwaves", "none"])
-    known_cad = rng.random() < 0.5
+# B1 (24): confirmed by obstructive CAD and/or new RWMA.
+for _ in range(24):
     if rng.random() < 0.5:
         cm, ath, path = coronary_obstructive_no_pathology()
-        am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative, anatomical_rwma_positive])()
+        am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative, anatomical_rwma_new])()
     else:
-        cm, ath, path = rng.choice([coronary_not_done, coronary_clean_done, coronary_nonobstructive_no_pathology])()
-        am, rwma = anatomical_rwma_positive()
-    cases.append(("secondary_mi", base(hist, ekg, True, known_cad, cm, ath, path, am, rwma)))
+        cm, ath, path = rng.choice([coronary_not_done, coronary_negative_done])()
+        am, rwma = anatomical_rwma_new()
+    cases.append(("secondary_mi", base(rng.random() < 0.5, "acute", ekg_any(), False, True, severity(),
+                                       rng.random() < 0.5, cm, ath, path, am, rwma, territory_for(ath, rwma))))
 
-# B2 (37): Likely / Considered -- clinical impression only, no imaging done yet.
-for _ in range(37):
+# B2 (24): clinical impression, no imaging yet -- requires ischemic evidence.
+for _ in range(24):
     hist = rng.random() < 0.5
-    ekg = rng.choice(["stemi", "ischemia", "qwaves", "none"])
-    known_cad = rng.random() < 0.5
-    cases.append(("secondary_mi", base(hist, ekg, True, known_cad, "none", None, "none", "none", None)))
-
+    ekg = ekg_any() if hist else rng.choice([ekg_ischemic_no_stemi(), ekg_with_stemi()])
+    cases.append(("secondary_mi", base(hist, "acute", ekg, False, True, severity(), rng.random() < 0.5,
+                                       "none", None, "none", "none", None)))
 
 # ======================================================================
-# CATEGORY C: SECONDARY MI EXCLUDED (75 cases) -- altCondition = True,
-# troponin+, full imaging performed and negative, AND no ischemic evidence
-# from history or ECG either -- nothing anywhere supports MI.
+# C. SECONDARY MI EXCLUDED (36) -- alt=True, coronary study DONE and
+#    negative, no ischemic evidence anywhere. Coronary evaluation is
+#    mandatory: without it the answer is "workup incomplete" (block F).
 # ======================================================================
-for _ in range(75):
-    known_cad = rng.random() < 0.5
-    cm, ath, path = rng.choice([coronary_not_done, coronary_clean_done, coronary_nonobstructive_no_pathology])()
+for _ in range(36):
+    cm, ath, path = coronary_negative_done()
     am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative])()
-    if not any_imaging_done(cm, am):  # guarantee a real (negative) workup happened
-        am, rwma = anatomical_rwma_negative()
-    cases.append(("secondary_mi_excluded", base(False, "none", True, known_cad, cm, ath, path, am, rwma)))
-
+    cases.append(("secondary_mi_excluded", base(False, "acute", ekg_none(), False, True, severity(),
+                                                rng.random() < 0.5, cm, ath, path, am, rwma)))
 
 # ======================================================================
-# CATEGORY D: MYOCARDIAL INJURY, MECHANISM UNDETERMINED (75 cases) --
-# same negative imaging workup as Category C, but history and/or ECG
-# already established ischemic evidence independent of imaging.
+# D. MYOCARDIAL INJURY, MECHANISM UNDETERMINED (36) -- alt=True, imaging
+#    done and negative, but history and/or ECG already establish ischemia.
 # ======================================================================
-evidence_patterns = (
-    [("hist_only",)] * 19 +
-    [("ekg_only", "ischemia")] * 10 + [("ekg_only", "qwaves")] * 10 + [("ekg_only", "stemi")] * 9 +
-    [("both", "ischemia")] * 9 + [("both", "qwaves")] * 9 + [("both", "stemi")] * 9
-)
+evidence_patterns = ([("hist_only",)] * 12 + [("ekg_only",)] * 12 + [("both",)] * 12)
 rng.shuffle(evidence_patterns)
 for pattern in evidence_patterns:
-    known_cad = rng.random() < 0.5
-    cm, ath, path = rng.choice([coronary_not_done, coronary_clean_done, coronary_nonobstructive_no_pathology])()
+    cm, ath, path = rng.choice([coronary_negative_done, coronary_not_done])()
     am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative])()
-    if not any_imaging_done(cm, am):
+    if cm == "none" and am == "none":       # guarantee SOME imaging happened
         am, rwma = anatomical_rwma_negative()
     if pattern[0] == "hist_only":
-        hist, ekg = True, "none"
+        hist, ekg = True, ekg_none()
     elif pattern[0] == "ekg_only":
-        hist, ekg = False, pattern[1]
+        hist, ekg = False, rng.choice([ekg_ischemic_no_stemi(), ekg_with_stemi()])
     else:
-        hist, ekg = True, pattern[1]
-    cases.append(("myocardial_injury_undetermined", base(hist, ekg, True, known_cad, cm, ath, path, am, rwma)))
+        hist, ekg = True, rng.choice([ekg_ischemic_no_stemi(), ekg_with_stemi()])
+    cases.append(("myocardial_injury_undetermined",
+                  base(hist, "acute", ekg, False, True, severity(), rng.random() < 0.5,
+                       cm, ath, path, am, rwma)))
+
+# ======================================================================
+# E. MYOCARDIAL INJURY / PRIMARY MI EXCLUDED (24) -- alt=False, coronary
+#    study DONE and negative, no evidence of ischemia anywhere.
+# ======================================================================
+for _ in range(24):
+    cm, ath, path = coronary_negative_done()
+    am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative])()
+    cases.append(("myocardial_injury_primary_excluded",
+                  base(False, "acute", ekg_none(), False, False, None, None, cm, ath, path, am, rwma)))
+
+# ======================================================================
+# F. WORKUP INCOMPLETE (24) -- no ischemic evidence, an anatomical study
+#    was done but the coronaries were never visualised, so neither
+#    "excluded" verdict is available on either pathway.
+# ======================================================================
+for i in range(24):
+    am, rwma = anatomical_rwma_negative()
+    alt = (i % 2 == 0)
+    cases.append(("workup_incomplete",
+                  base(False, "acute", ekg_none(), False, alt, severity() if alt else None,
+                       (rng.random() < 0.5) if alt else None, "none", None, "none", am, rwma)))
+
+# ======================================================================
+# G. ACUTE MYOCARDIAL INJURY, no ischemic evidence, no imaging at all (24)
+# ======================================================================
+for i in range(24):
+    alt = (i % 2 == 0)
+    cases.append(("myocardial_injury",
+                  base(False, "acute", ekg_none(), False, alt, severity() if alt else None,
+                       (rng.random() < 0.5) if alt else None, "none", None, "none", "none", None)))
+
+# ======================================================================
+# H. CHRONIC MYOCARDIAL INJURY (18) -- stable elevation, no rise/fall.
+#    Short-circuits before everything else, so all other inputs vary freely.
+# ======================================================================
+for _ in range(18):
+    cm, ath, path = rng.choice([coronary_with_pathology, coronary_obstructive_no_pathology,
+                                coronary_negative_done, coronary_not_done])()
+    am, rwma = rng.choice([anatomical_rwma_new, anatomical_rwma_negative, anatomical_not_done])()
+    alt = rng.random() < 0.5
+    cases.append(("chronic_injury",
+                  base(rng.random() < 0.5, "chronic", ekg_any(), None, alt,
+                       severity() if alt else None, (rng.random() < 0.5) if alt else None,
+                       cm, ath, path, am, rwma, territory_for(ath, rwma))))
+
+# ======================================================================
+# I. PROCEDURE-RELATED, Types 4/5 (18) -- acute injury within 30 days of a
+#    coronary procedure or cardiac surgery. Routes out before Type 1/2.
+# ======================================================================
+for _ in range(18):
+    cm, ath, path = rng.choice([coronary_with_pathology, coronary_obstructive_no_pathology,
+                                coronary_negative_done, coronary_not_done])()
+    am, rwma = rng.choice([anatomical_rwma_new, anatomical_rwma_negative, anatomical_not_done])()
+    alt = rng.random() < 0.5
+    cases.append(("procedure_related",
+                  base(rng.random() < 0.5, "acute", ekg_any(), True, alt,
+                       severity() if alt else None, (rng.random() < 0.5) if alt else None,
+                       cm, ath, path, am, rwma, territory_for(ath, rwma))))
+
+# ======================================================================
+# J. STEMI WITH NON-OBSTRUCTIVE CORONARIES (12) -- the mimic pathway. The
+#    pre-cath STEMI short-circuit must NOT fire once the angiogram is in.
+# ======================================================================
+for _ in range(12):
+    cm, ath, path = coronary_negative_done()
+    am, rwma = rng.choice([anatomical_not_done, anatomical_rwma_negative])()
+    cases.append(("stemi_nonobstructive",
+                  base(rng.random() < 0.5, "acute", ekg_with_stemi(), False, False, None, None,
+                       cm, ath, path, am, rwma)))
 
 
 assert len(cases) == 300, len(cases)
@@ -223,6 +297,5 @@ out.sort(key=lambda c: c["case_id"])
 with open("cases.json", "w") as f:
     json.dump(out, f, indent=2)
 
-from collections import Counter
 print("Generated", len(out), "cases ->", "cases.json")
 print(Counter(c["target_bucket"] for c in out))

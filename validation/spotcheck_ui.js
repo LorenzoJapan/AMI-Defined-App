@@ -19,16 +19,32 @@ async function runCase(page, c) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 
+  // --- Step 1: Diagnosis ---
   await page.click(`[data-hist="${c.criteria.history ? 'yes' : 'no'}"]`);
-  await page.click(`[data-trop="${c.criteria.troponin ? 'yes' : 'no'}"]`);
-  await page.click(`[data-ekg="${c.ekg}"]`);
+  await page.click(`[data-trop="${c.criteria.troponin}"]`);
   await page.waitForTimeout(30);
+  if (c.criteria.troponin === 'acute') {
+    await page.click(`[data-proc="${c.recentProcedure ? 'yes' : 'no'}"]`);
+  }
+  // ECG is multi-select: an empty list is the "None" toggle.
+  if (!c.ekg || c.ekg.length === 0) {
+    await page.click('[data-ekg="none"]');
+  } else {
+    for (const f of c.ekg) await page.click(`[data-ekg="${f}"]`);
+  }
+  await page.waitForTimeout(30);
+  await page.click('#findings-continue');
+  await page.waitForTimeout(80);
+
+  // --- Step 2: Clinical Context ---
   await page.click(`[data-alt="${c.altCondition ? 'yes' : 'no'}"]`);
   await page.waitForTimeout(30);
   if (c.altCondition) {
+    await page.click(`[data-sev="${c.altSeverity || 'significant'}"]`);
     await page.click(`[data-cad="${c.knownCAD ? 'yes' : 'no'}"]`);
   }
-  await page.click('#findings-continue');
+  await page.waitForTimeout(30);
+  await page.click('#context-continue');
   await page.waitForTimeout(80);
 
   if (c.imaging.coronaryModality !== 'none') {
@@ -43,7 +59,13 @@ async function runCase(page, c) {
   if (c.imaging.anatomicalModality !== 'none') {
     await page.selectOption('#img-anatomical-modality', c.imaging.anatomicalModality);
     await page.waitForTimeout(30);
-    await page.click(`[data-rwma="${c.imaging.rwma ? 'yes' : 'no'}"]`);
+    await page.click(`[data-rwma="${c.imaging.rwma || 'no'}"]`);
+    await page.waitForTimeout(30);
+    // Territory concordance only appears when there is a lesion AND a new RWMA.
+    if (c.imaging.territory) {
+      const visible = await page.isVisible('#territory-card');
+      if (visible) await page.click(`[data-terr="${c.imaging.territory}"]`);
+    }
   }
   await page.waitForTimeout(30);
   await page.click('#img-continue');

@@ -5,28 +5,7 @@ cases = json.load(open("cases.json"))
 app_results = {r["case_id"]: r for r in json.load(open("app_results.json"))}
 
 
-def app_bucket(category, tier):
-    cat = category or ""
-    tier = tier or ""
-    if "Primary MI" in cat or cat.startswith("Reclassified: Primary MI"):
-        return "primary_mi"
-    if cat == "Myocardial Injury" and tier == "Secondary MI Excluded":
-        return "secondary_mi_excluded"
-    if cat == "Myocardial Injury" and tier == "Primary MI Excluded":
-        return "myocardial_injury_primary_excluded"
-    if cat == "Secondary MI":
-        if tier == "Excluded":
-            return "secondary_mi_excluded"
-        return "secondary_mi"
-    if cat == "Acute myocardial injury diagnosed":
-        return "myocardial_injury"
-    if cat == "Myocardial injury confirmed":
-        return "myocardial_injury_undetermined"
-    if cat in ("Not acute myocardial infarction or injury", "Troponin criterion not met"):
-        return "not_mi_or_injury"
-    if cat == "Diagnosis incomplete":
-        return "incomplete"
-    return "other:" + cat
+from buckets import app_bucket
 
 
 rows = []
