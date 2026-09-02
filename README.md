@@ -1,4 +1,4 @@
-# Acute Myocardial Infarction Defined
+# Acute MI Defined
 
 A clinician-facing decision-support tool that walks through the **Universal Definition of Myocardial Infarction (UDMI), Fifth edition (2026)** to classify a case as Primary MI, Secondary MI, myocardial injury, or not established, with a full source-cited reasoning trail for every output.
 
@@ -18,9 +18,13 @@ Each step includes a **Start new or edit current** link — opening a two-option
 - **No opaque scoring.** Every classification is produced by explicit, human-readable rules tied to a specific UDMI citation — never a black-box score.
 - **Decision support only.** This tool does not replace clinical judgment and is not a diagnostic device.
 
+## Source structure
+
+`index.html` is the single, self-contained source file — markup, styles, and logic in one document with no build step. Edit it directly; there's nothing to regenerate or keep in sync.
+
 ## Running locally
 
-This is a single self-contained HTML file (`index.html`) with no build step and no dependencies — open it directly in any modern browser, or serve the folder with any static file server:
+`index.html` is self-contained with no dependencies — open it directly in any modern browser, or serve the folder with any static file server:
 
 ```bash
 python3 -m http.server 8000
