@@ -547,7 +547,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(74px + env(safe-area-inset
       <div class="screen-head screen-head-tight">
         <div class="eyebrow">Step 2 of 2 · Optional</div>
         <h1 class="screen-title-sm">Coronary &amp; Anatomical Evaluation</h1>
-        <p class="screen-sub screen-sub-sm">Coronary and anatomical evaluation are tracked independently — record whichever test(s) were actually done for each, whether that's the same study or two different ones.</p>
+        <p class="screen-sub screen-sub-sm">Coronary and anatomical evaluation are tracked independently — record whichever test(s) were actually done for each, and the key results from the study.</p>
       </div>
 
       <div class="card card-tight">
@@ -702,7 +702,7 @@ var state = loadState();
 
 function loadState(){
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788357357");
+    var raw = localStorage.getItem("mi_navigator_state_b1788358324");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -714,7 +714,7 @@ function loadState(){
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788357357", JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem("mi_navigator_state_b1788358324", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
