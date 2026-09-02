@@ -702,7 +702,7 @@ var state = loadState();
 
 function loadState(){
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788360669");
+    var raw = localStorage.getItem("mi_navigator_state_b1788364207");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -714,7 +714,7 @@ function loadState(){
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788360669", JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem("mi_navigator_state_b1788364207", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
@@ -1067,11 +1067,12 @@ function classify(){
           ["Troponin and clinical/ECG criteria for myocardial infarction are both met, but imaging did not confirm an obstructive CAD or RWMA substrate for Secondary (Type 2) MI, and no acute coronary pathology was found to reclassify as Primary (Type 1) MI.",
            "Coronary and anatomical imaging can under-detect small or non-obstructive events — reconsider a MINOCA-style Type 1 workup (e.g., intracoronary imaging with IVUS/OCT) if suspicion for a primary coronary event persists, or continue managing the alternative acute condition as the presumed driver."]);
       }
+      trail.push(assumedLine("Myocardial injury (troponin) criterion remains met — what's excluded here is a Secondary (Type 2) MI specifically, since no ischemic evidence was found to attribute it to", "Fifth UDMI §5 vs Box 4 — injury without ischemic evidence is myocardial injury, not infarction"));
       var secExcludedNext = nonobstructive
         ? "Non-obstructive atherosclerosis was seen but doesn't meet the obstructive threshold — if suspicion for a primary coronary event persists, consider intracoronary imaging (IVUS/OCT) to look for plaque rupture or erosion."
         : "Determine the alternative etiology of the troponin elevation (inflammation, hemodynamic/catecholamine stress, toxicity, trauma).";
-      return finishClassify("Secondary MI", "Excluded", "success", trail,
-        ["No clinical, ECG, or imaging evidence of ischemia was found — Secondary MI is excluded on this data.", secExcludedNext]);
+      return finishClassify("Myocardial Injury", "Secondary MI Excluded", "warning", trail,
+        ["Myocardial injury (troponin) is still present — what's excluded here is a Secondary (Type 2) MI specifically, since no clinical, ECG, or imaging evidence of ischemia was found to attribute it to.", secExcludedNext]);
     }
     return finishClassify("Secondary MI", upgrade ? "Likely" : "Considered", "warning", trail,
       ["Treat/stabilize the underlying acute condition first, unless persistent/recurrent ischemia makes Primary MI a plausible differential — in that case, do not defer angiography.","Add imaging to move this from an impression toward a confirmed or excluded diagnosis."]);

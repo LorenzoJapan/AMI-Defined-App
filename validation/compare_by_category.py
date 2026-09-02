@@ -10,6 +10,8 @@ def app_bucket(category, tier):
     tier = tier or ""
     if "Primary MI" in cat or cat.startswith("Reclassified: Primary MI"):
         return "primary_mi"
+    if cat == "Myocardial Injury" and tier == "Secondary MI Excluded":
+        return "secondary_mi_excluded"
     if cat == "Secondary MI":
         if tier == "Excluded":
             return "secondary_mi_excluded"

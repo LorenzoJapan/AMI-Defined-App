@@ -105,7 +105,7 @@ def classify_oracle(case):
                     "category": "Myocardial injury confirmed — mechanism undetermined",
                     "bucket": "myocardial_injury_undetermined",
                 }
-            return {"category": "Secondary MI excluded", "bucket": "secondary_mi_excluded"}
+            return {"category": "Myocardial Injury — Secondary MI Excluded", "bucket": "secondary_mi_excluded"}
         # No imaging at all yet -- Type 2 MI is a clinical/ECG-based impression.
         # Ischemic evidence (history or ECG) plus the qualifying acute condition
         # is enough to call it Type 2 MI as a working diagnosis; known CAD (or
