@@ -86,10 +86,10 @@ set_cell(ws, f"B{mismatch_row}", n_mismatch, BOLD, RED_FILL if n_mismatch else G
 set_cell(ws, f"A{mismatch_row+2}", "Category key", BOLD)
 notes = [
     "Not MI / injury — troponin doesn't meet the injury criterion, or (also) no clinical/ECG evidence of ischemia at all.",
-    "Primary MI — Type 1 MI: myocardial injury plus ischemic evidence attributable to an acute coronary event (incl. Reclassified and MINOCA-working-diagnosis calls).",
-    "Secondary MI — Type 2 MI: myocardial injury plus ischemic evidence attributable to a supply/demand-mismatch condition rather than acute coronary disease.",
+    "Primary MI — Primary MI: myocardial injury plus ischemic evidence attributable to an acute coronary event (incl. Reclassified and MINOCA-working-diagnosis calls).",
+    "Secondary MI — Secondary MI: myocardial injury plus ischemic evidence attributable to a supply/demand-mismatch condition rather than acute coronary disease.",
     "Secondary MI excl. — a qualifying acute condition was present but NO ischemic evidence was ever established (not by history/ECG, and imaging found nothing either) — Secondary MI is genuinely ruled out on this data.",
-    "Injury, mechanism undet. — troponin + history/ECG already meet the MI criteria independent of imaging, but imaging didn't confirm a Type 1 or Type 2 substrate. NEW as of this revision: previously misclassified as 'Secondary MI excluded' when it isn't a true exclusion — see the app-change note below.",
+    "Injury, mechanism undet. — troponin + history/ECG already meet the MI criteria independent of imaging, but imaging didn't confirm a Primary MI or Secondary MI substrate. NEW as of this revision: previously misclassified as 'Secondary MI excluded' when it isn't a true exclusion — see the app-change note below.",
     "Injury only (cause TBD) — troponin criterion met with no clinical/ECG/imaging evidence of ischemia yet and the driver question not yet answered (transient state, not expected among completed assessments).",
 ]
 for i, note in enumerate(notes):

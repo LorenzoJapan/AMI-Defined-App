@@ -489,7 +489,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
     <section class="screen screen-tight" id="screen-findings" data-screen="findings">
       <div class="screen-head screen-head-tight">
         <div class="eyebrow">Step 1 of 3</div>
-        <h1 class="screen-title-sm">Diagnosis</h1>
+        <h1 class="screen-title-sm">Clinical Presentation</h1>
       </div>
 
       <div class="card card-tight">
@@ -544,7 +544,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
       <div class="screen-head screen-head-tight">
         <div class="eyebrow">Step 2 of 3</div>
         <h1 class="screen-title-sm">Clinical Context</h1>
-        <p class="screen-sub screen-sub-sm">Whether a competing acute condition is driving oxygen supply–demand mismatch is what separates a Primary (Type 1) from a Secondary (Type 2) MI.</p>
+        <p class="screen-sub screen-sub-sm">Whether a competing acute condition is driving oxygen supply–demand mismatch is what separates a Primary MI from a Secondary MI.</p>
       </div>
 
       <div class="card card-tight">
@@ -694,7 +694,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
   </main>
 
   <nav class="bottom-nav" aria-label="Assessment steps">
-    <button class="nav-btn" data-nav="findings" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><span>Diagnosis</span></button>
+    <button class="nav-btn" data-nav="findings" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><span>Presentation</span></button>
     <button class="nav-btn" data-nav="context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg><span>Context</span></button>
     <button class="nav-btn" data-nav="imaging"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>Evaluation</span></button>
     <button class="nav-btn" data-nav="result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Diagnostic Summary</span></button>
@@ -712,7 +712,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
         <p>Acute MI Defined is a clinical decision-support tool that walks through the Universal Definition of Myocardial Infarction (UDMI) — Fifth edition (2026) — to help classify a case as Primary MI, Secondary MI, or not yet established, with a full, source-cited reasoning trail behind every result.</p>
         <p><strong>Medical disclaimer:</strong> This app is intended for use by licensed clinicians as a decision-support aid only. It does not provide medical advice, diagnosis, or treatment, and must not be used as a substitute for independent clinical judgment, professional training, or consultation with a qualified healthcare provider. It has not been reviewed, cleared, or approved by the FDA or any other regulatory body and is not a certified medical device. Always use your own clinical judgment, and consult a physician or other qualified health provider with any questions about a patient's condition or care.</p>
         <p><strong>What the confidence tiers mean.</strong> Every result carries one tier, used consistently across all pathways: <strong>Confirmed</strong> — criteria met with a demonstrated mechanism. <strong>Likely</strong> — criteria met and the mechanism is supported but not demonstrated. <strong>Considered</strong> — a working impression pending further workup. <strong>Excluded</strong> — an adequate workup was performed and the criteria are not met. <strong>Workup incomplete</strong> — the data so far cannot settle the question, most often because the coronary arteries were never visualised.</p>
-        <p><strong>Scope.</strong> This tool adjudicates Type 1 (Primary) and Type 2 (Secondary) MI only. Procedure-related infarction (Types 4a, 4b, 4c and 5) is detected and flagged, but not adjudicated — those types carry their own biomarker thresholds. Type 3 (sudden cardiac death) is out of scope.</p>
+        <p><strong>Scope.</strong> This tool adjudicates <strong>Primary MI</strong> and <strong>Secondary MI</strong>. <strong>Post Procedure Related MI</strong> is detected and flagged, but not adjudicated — it carries its own biomarker thresholds and supporting-evidence requirements. Sudden cardiac death occurring before biomarkers can be obtained is also out of scope.</p>
         <p>No patient-identifying information is stored or transmitted — all data entered stays on this device only.</p>
         <p><strong>Source:</strong> Executive Group on behalf of the Joint ESC/ACC/AHA/WHF Task Force for the Universal Definition of Myocardial Infarction. Fifth universal definition of myocardial infarction (2026). J Am Coll Cardiol. 2026. Co-published in Eur Heart J, Circulation, Glob Heart.</p>
         <div class="modal-credit">Developed by MDGadgetz LLC.</div>
@@ -746,7 +746,7 @@ var DEFAULT_STATE = {
   criteria:{history:null, troponin:null},  // history: null | true | false
                                            // troponin: null | 'none' | 'acute' | 'chronic'
   ekg:null,            // null (unanswered) | [] (none) | array of 'stemi'|'ischemia'|'qwaves'
-  recentProcedure:null,// true | false — coronary procedure / cardiac surgery within 30 days (Type 4/5 gate)
+  recentProcedure:null,// true | false — coronary procedure / cardiac surgery within 30 days (Post Procedure Related MI gate)
   altCondition:null,   // true | false
   altSeverity:null,    // 'mild' | 'significant'
   knownCAD:null,       // true | false
@@ -759,7 +759,7 @@ var state = loadState();
 
 function loadState(){
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788367355");
+    var raw = localStorage.getItem("mi_navigator_state_b1788404565");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -771,7 +771,7 @@ function loadState(){
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788367355", JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem("mi_navigator_state_b1788404565", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
@@ -891,7 +891,7 @@ document.querySelectorAll("[data-hist]").forEach(function(b){
 document.querySelectorAll("[data-trop]").forEach(function(b){
   b.addEventListener("click", function(){
     state.criteria.troponin = b.getAttribute("data-trop");
-    /* The Type 4/5 gate only matters once acute injury is established. */
+    /* The post-procedure gate only matters once acute injury is established. */
     if(state.criteria.troponin !== "acute") state.recentProcedure = null;
     saveState(); renderFindings();
   });
@@ -1139,11 +1139,11 @@ function classify(){
 
   /* ---------- Chronic injury short-circuits the whole tree ----------
      A stable elevation without a rise/fall is chronic myocardial injury.
-     The acute-injury criterion is never met, so neither Type 1 nor Type 2
-     MI can be established regardless of anything downstream. */
+     The acute-injury criterion is never met, so neither Primary nor
+     Secondary MI can be established regardless of anything downstream. */
   if(tropChronic){
     return finishClassify("Chronic myocardial injury", "Not an acute event", "neutral", trail,
-      ["A stable troponin elevation with no rise or fall is chronic myocardial injury — the acute injury criterion is not met, so neither Primary (Type 1) nor Secondary (Type 2) MI can be established on this data.",
+      ["A stable troponin elevation with no rise or fall is chronic myocardial injury — the acute injury criterion is not met, so neither Primary MI nor Secondary MI can be established on this data.",
        "Common drivers include chronic kidney disease, structural heart disease, heart failure, and infiltrative cardiomyopathy — evaluate along those lines.",
        (histConfirmed || ekgAny)
          ? "Ischemic symptoms and/or ECG changes are present despite the stable troponin — repeat serial troponins to look for a superimposed acute rise/fall before excluding an acute event."
@@ -1160,29 +1160,29 @@ function classify(){
       ["Serial troponin does not show a rise/fall pattern above the 99th-percentile URL on this data — the biomarker (injury) criterion for MI is not established."]);
   }
 
-  /* ---------- Type 4/5 gate ----------
+  /* ---------- Post Procedure Related MI gate ----------
      Acute injury within 30 days of a coronary procedure or cardiac surgery is
      adjudicated against the procedure-related criteria, which carry their own
-     biomarker thresholds. This tool implements Types 1 and 2 only, so it says
-     so explicitly rather than silently returning a Type 1/2 verdict. */
+     biomarker thresholds. This tool adjudicates Primary and Secondary MI
+     only, so it says so explicitly rather than silently returning one. */
   if(state.recentProcedure === null){
     return finishClassify("Diagnosis incomplete", "Answer the remaining question to continue", "neutral", trail, []);
   }
   if(state.recentProcedure === true){
-    trail.push(metLine(true, "Coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — procedure-related MI (Types 4a, 4b, 4c and 5)"));
-    return finishClassify("Procedure-related MI", "Type 4 or 5 — outside this tool's scope", "warning", trail,
-      ["Acute myocardial injury following a recent coronary procedure or cardiac surgery is adjudicated as a procedure-related infarction — Type 4a (PCI-related), 4b (stent thrombosis), 4c (restenosis), or Type 5 (CABG-related) — rather than Type 1 or Type 2.",
-       "Those types carry their own biomarker thresholds and supporting-evidence requirements, which this tool does not implement. Adjudicate against the procedure-related criteria directly.",
-       "If the event is judged unrelated to the procedure, answer No to that question to re-enter the Type 1 / Type 2 pathway."]);
+    trail.push(metLine(true, "Coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — Post Procedure Related MI"));
+    return finishClassify("Post Procedure Related MI", "Outside this tool's scope", "warning", trail,
+      ["Acute myocardial injury following a recent coronary procedure or cardiac surgery is adjudicated as a Post Procedure Related MI — whether after PCI, stent thrombosis, restenosis, or cardiac surgery — rather than as a Primary or Secondary MI.",
+       "Post Procedure Related MI carries its own biomarker thresholds and supporting-evidence requirements, which this tool does not implement. Adjudicate against those criteria directly.",
+       "If the event is judged unrelated to the procedure, answer No to that question to re-enter the Primary / Secondary MI pathway."]);
   }
-  trail.push(metLine(false, "No coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — rules out procedure-related Types 4a/4b/4c and 5"));
+  trail.push(metLine(false, "No coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — rules out a Post Procedure Related MI"));
 
   /* ---------- alternative-condition gate ---------- */
   if(state.altCondition === null){
     if(!histConfirmed && !ekgAny){
       return finishClassify("Acute myocardial injury diagnosed", "Identify the demand-ischemia driver", "warning", trail,
         ["Troponin meets the injury criterion, but neither history nor ECG shows ischemia — this establishes myocardial injury, not yet infarction.",
-         "Focus now on drivers of acute myocardial demand-related ischemia (e.g. anemia, hypotension/shock, tachy- or bradyarrhythmia, hypoxemia, severe hypertension, sepsis) to determine whether this is a Secondary (Type 2) MI.",
+         "Focus now on drivers of acute myocardial demand-related ischemia (e.g. anemia, hypotension/shock, tachy- or bradyarrhythmia, hypoxemia, severe hypertension, sepsis) to determine whether this is a Secondary MI.",
          "Answer the remaining question above to continue."]);
     }
     return finishClassify("Diagnosis incomplete", "Answer the remaining question to continue", "neutral", trail, []);
@@ -1265,36 +1265,36 @@ function classify(){
 
     if(anyImagingDone){
       if(ischemicEvidence){
-        trail.push(assumedLine("Troponin and ischemic-evidence criteria for MI are both met independent of imaging — imaging did not confirm a Type 2 (obstructive CAD/RWMA) or Type 1 (acute coronary pathology) mechanism", "Fifth UDMI, Box 3/4 — imaging can under-detect small or non-obstructive events"));
+        trail.push(assumedLine("Troponin and ischemic-evidence criteria for MI are both met independent of imaging — imaging did not confirm a Secondary MI (obstructive CAD/RWMA) or Primary MI (acute coronary pathology) mechanism", "Fifth UDMI, Box 3/4 — imaging can under-detect small or non-obstructive events"));
         return finishClassify("Myocardial injury confirmed", "Mechanism undetermined", "warning", trail,
-          ["Troponin and clinical/ECG criteria for myocardial infarction are both met, but the imaging performed did not confirm an obstructive CAD or RWMA substrate for Secondary (Type 2) MI, and no acute coronary pathology was found to reclassify as Primary (Type 1) MI.",
+          ["Troponin and clinical/ECG criteria for myocardial infarction are both met, but the imaging performed did not confirm an obstructive CAD or RWMA substrate for Secondary MI, and no acute coronary pathology was found to reclassify as Primary MI.",
            coronaryDone
-             ? "Coronary and anatomical imaging can under-detect small or non-obstructive events — reconsider a MINOCA-style Type 1 workup (e.g. intracoronary imaging with IVUS/OCT) if suspicion for a primary coronary event persists, or continue managing the alternative acute condition as the presumed driver."
+             ? "Coronary and anatomical imaging can under-detect small or non-obstructive events — reconsider a MINOCA-style Primary MI workup (e.g. intracoronary imaging with IVUS/OCT) if suspicion for a primary coronary event persists, or continue managing the alternative acute condition as the presumed driver."
              : "Coronary evaluation was not performed, so an obstructive or acute coronary substrate has not actually been ruled out — obtain invasive angiography or CCTA before settling on the alternative acute condition as the driver."]);
       }
       if(!coronaryDone){
-        trail.push(assumedLine("Myocardial injury (troponin) criterion remains met, and no ischemic evidence has been found so far — but the coronary arteries have not been visualised, so a Type 2 substrate has not been ruled out", "Fifth UDMI, Box 4 — exclusion requires an adequate workup"));
+        trail.push(assumedLine("Myocardial injury (troponin) criterion remains met, and no ischemic evidence has been found so far — but the coronary arteries have not been visualised, so a Secondary MI substrate has not been ruled out", "Fifth UDMI, Box 4 — exclusion requires an adequate workup"));
         return finishClassify("Myocardial Injury", "Workup incomplete", "warning", trail,
-          ["Myocardial injury (troponin) is present with no clinical, ECG, or anatomical evidence of ischemia — but coronary evaluation was never performed, so obstructive CAD, the principal Type 2 substrate, has not been excluded.",
+          ["Myocardial injury (troponin) is present with no clinical, ECG, or anatomical evidence of ischemia — but coronary evaluation was never performed, so obstructive CAD, the principal Secondary MI substrate, has not been excluded.",
            "Obtain coronary evaluation (invasive angiography or CCTA) before excluding Secondary MI.",
            "If a coronary event is genuinely not suspected, work up the alternative etiology of the troponin elevation instead (inflammation, hemodynamic/catecholamine stress, toxicity, trauma)."]);
       }
-      trail.push(assumedLine("Myocardial injury (troponin) criterion remains met — what's excluded here is a Secondary (Type 2) MI specifically, since no ischemic evidence was found to attribute it to", "Fifth UDMI §5 vs Box 4 — injury without ischemic evidence is myocardial injury, not infarction"));
+      trail.push(assumedLine("Myocardial injury (troponin) criterion remains met — what's excluded here is a Secondary MI specifically, since no ischemic evidence was found to attribute it to", "Fifth UDMI §5 vs Box 4 — injury without ischemic evidence is myocardial injury, not infarction"));
       var secExcludedNext = nonobstructive
         ? "Non-obstructive atherosclerosis was seen but doesn't meet the obstructive threshold — if suspicion for a primary coronary event persists, consider intracoronary imaging (IVUS/OCT) to look for plaque rupture or erosion."
         : "Determine the alternative etiology of the troponin elevation (inflammation, hemodynamic/catecholamine stress, toxicity, trauma).";
       return finishClassify("Myocardial Injury", "Secondary MI Excluded", "warning", trail,
-        ["Myocardial injury (troponin) is still present — what's excluded here is a Secondary (Type 2) MI specifically, since no clinical, ECG, or imaging evidence of ischemia was found to attribute it to.", secExcludedNext]);
+        ["Myocardial injury (troponin) is still present — what's excluded here is a Secondary MI specifically, since no clinical, ECG, or imaging evidence of ischemia was found to attribute it to.", secExcludedNext]);
     }
 
     /* No imaging at all. Ischemic evidence is still required — troponin plus a
        competing acute condition is myocardial injury attributable to that
-       condition, not by itself a Type 2 infarction. */
+       condition, not by itself a Secondary MI. */
     if(!ischemicEvidence){
-      return finishClassify("Acute myocardial injury diagnosed", "No ischemic evidence — not Type 2 MI on this data", "warning", trail,
-        ["Troponin meets the acute injury criterion and a qualifying acute condition is present, but there is no clinical, ECG, or imaging evidence of ischemia. Box 4 requires evidence of ischemia for a Secondary (Type 2) MI — troponin elevation alongside an acute illness is not sufficient on its own.",
+      return finishClassify("Acute myocardial injury diagnosed", "No ischemic evidence — not Secondary MI on this data", "warning", trail,
+        ["Troponin meets the acute injury criterion and a qualifying acute condition is present, but there is no clinical, ECG, or imaging evidence of ischemia. Box 4 requires evidence of ischemia for a Secondary MI — troponin elevation alongside an acute illness is not sufficient on its own.",
          "On this data this is myocardial injury attributable to the acute condition (sepsis, inflammation, catecholamine or hemodynamic stress), not an infarction.",
-         "If a Type 2 MI is genuinely suspected, obtain serial ECGs and coronary and/or anatomical evaluation to look for ischemic evidence."]);
+         "If a Secondary MI is genuinely suspected, obtain serial ECGs and coronary and/or anatomical evaluation to look for ischemic evidence."]);
     }
     return finishClassify("Secondary MI", (upgrade && state.altSeverity !== "mild") ? "Likely" : "Considered", "warning", trail,
       ["Treat/stabilize the underlying acute condition first, unless persistent/recurrent ischemia makes Primary MI a plausible differential — in that case, do not defer angiography.",
@@ -1305,7 +1305,7 @@ function classify(){
   /* Pre-catheterisation STEMI is emergent and diagnostic on the ECG alone —
      reperfusion cannot wait for imaging. Once the coronaries have actually
      been visualised, the angiogram governs instead: a clean study points to a
-     STEMI mimic rather than a Type 1 event, so the short-circuit is limited
+     STEMI mimic rather than a Primary MI, so the short-circuit is limited
      to the pre-angiography case. */
   if(isStemi && !coronaryDone){
     return finishClassify("Primary MI", (pathologyFound || rwma) ? "Confirmed (working Dx: STEMI)" : "Likely (working Dx: STEMI)", "critical", trail,
@@ -1343,7 +1343,7 @@ function classify(){
     if(anyImagingDone){
       return finishClassify("Myocardial Injury", "Workup incomplete", "warning", trail,
         ["Myocardial injury (troponin) is present with no supportive history, no ECG changes, and no new wall-motion abnormality — but coronary evaluation was never performed, so an obstructive or acute coronary substrate has not been ruled out.",
-         "Obtain coronary evaluation (invasive angiography or CCTA) before excluding a Primary (Type 1) MI."]);
+         "Obtain coronary evaluation (invasive angiography or CCTA) before excluding a Primary MI."]);
     }
     return finishClassify("Acute myocardial injury diagnosed", "Identify the ischemic driver", "warning", trail,
       ["Troponin meets the injury criterion, but neither history nor ECG shows ischemia, and no alternative acute condition was identified — this establishes myocardial injury, not yet infarction.",
@@ -1365,9 +1365,9 @@ function classify(){
   }
 
   if(obstructive){
-    trail.push(assumedLine("Obstructive CAD (≥70% angiographic, or ≥50% flow-limiting) found on coronary imaging, without a separately identified acute pathology or RWMA", "Fifth UDMI, Box 3 — obstructive disease is a plausible Type 1 substrate on its own; this is not MINOCA, which by definition requires non-obstructive coronary arteries"));
+    trail.push(assumedLine("Obstructive CAD (≥70% angiographic, or ≥50% flow-limiting) found on coronary imaging, without a separately identified acute pathology or RWMA", "Fifth UDMI, Box 3 — obstructive disease is a plausible Primary MI substrate on its own; this is not MINOCA, which by definition requires non-obstructive coronary arteries"));
     return finishClassify("Primary MI", "Likely", "warning", trail,
-      ["Obstructive coronary artery disease was found and is a plausible Type 1 substrate, even without a separately documented acute pathology (thrombus, dissection, etc.).",
+      ["Obstructive coronary artery disease was found and is a plausible Primary MI substrate, even without a separately documented acute pathology (thrombus, dissection, etc.).",
        "Correlate the angiogram for a culprit lesion — complex/eccentric morphology, thrombus, haziness, or ulceration — to confirm the acute mechanism.",
        "This is not MINOCA: significant obstructive disease was found, which by definition excludes that diagnosis."]);
   }

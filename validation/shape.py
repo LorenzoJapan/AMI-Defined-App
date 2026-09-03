@@ -2,7 +2,7 @@
 State-shape helpers shared by the random-sampling generators.
 
 The app's state grew several dimensions (troponin rise/fall vs stable, ECG as a
-multi-select, a Type 4/5 procedure gate, competing-condition severity, RWMA
+multi-select, a post-procedure gate, competing-condition severity, RWMA
 new vs old, territory concordance). `to_new_shape` maps a case written in the
 original flat shape onto the current one without changing its clinical
 meaning, so the hand-picked edge cases in the generators stay valid; the

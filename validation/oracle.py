@@ -1,7 +1,7 @@
 """
 Independent reference oracle for Primary vs Secondary MI vs myocardial-injury
 classification, re-derived from the Fifth Universal Definition of Myocardial
-Infarction (UDMI) Box 3 (Type 1 / Primary MI) and Box 4 (Type 2 / Secondary MI)
+Infarction (UDMI) Box 3 (Primary MI) and Box 4 (Secondary MI)
 criteria directly, from clinical first principles.
 
 This is written independently of index.html's classify() -- different
@@ -17,11 +17,11 @@ ACUTE MYOCARDIAL INJURY (necessary for everything below): troponin above the
 rise/fall is CHRONIC injury -- the acute criterion is never met, so no MI of
 any type can be established from it.
 
-PROCEDURE-RELATED (Types 4a/4b/4c/5): acute injury within 30 days of a coronary
+POST PROCEDURE RELATED MI: acute injury within 30 days of a coronary
 procedure or cardiac surgery is adjudicated against the procedure-related
-criteria, which carry their own biomarker thresholds. This tool covers Types 1
-and 2 only, so such cases are flagged and routed out rather than being forced
-into a Type 1/2 verdict.
+criteria, which carry their own biomarker thresholds. This tool adjudicates
+Primary MI and Secondary MI only, so such cases are flagged and routed out
+rather than being forced into one of those two verdicts.
 
 ISCHEMIC EVIDENCE (Box 3/4, criterion 2) is any of:
   - symptoms/history c/w an acute ischemic syndrome (ACS/USA or AMI)
@@ -40,16 +40,16 @@ study, neither can be ruled out, so no "excluded" verdict and no MINOCA call
 is available -- MINOCA is by definition an angiographic diagnosis. Those cases
 return "workup incomplete" instead of a falsely closing answer.
 
-TYPE 1 (Primary): acute injury + ischemic evidence, with the substrate being an
+PRIMARY MI: acute injury + ischemic evidence, with the substrate being an
 acute coronary event rather than supply/demand mismatch from a separate acute
 condition. A pre-catheterization STEMI pattern short-circuits to Primary MI
 (reperfusion cannot wait for imaging); once the coronaries have actually been
 visualized and are non-obstructive, the angiogram governs and the case becomes
 MINOCA / STEMI-mimic territory instead.
 
-TYPE 2 (Secondary): acute injury + ischemic evidence, where an acute
+SECONDARY MI: acute injury + ischemic evidence, where an acute
 non-coronary condition produces the supply/demand mismatch -- UNLESS imaging
-identifies an acute coronary pathology, which reclassifies to Type 1.
+identifies an acute coronary pathology, which reclassifies to Primary MI.
 
 TERRITORY CONCORDANCE: when a coronary lesion and a new wall-motion
 abnormality lie in different territories, the lesion may be a bystander rather
@@ -97,11 +97,11 @@ def classify_oracle(case):
 
     # From here the ACUTE injury criterion IS met.
 
-    # --- Step 2: procedure-related (Types 4a/4b/4c/5) routes out ---
+    # --- Step 2: Post Procedure Related MI routes out ---
     if recent_procedure is None:
         return {"category": "Diagnosis incomplete", "bucket": "incomplete"}
     if recent_procedure:
-        return {"category": "Procedure-related MI", "bucket": "procedure_related"}
+        return {"category": "Post Procedure Related MI", "bucket": "procedure_related"}
 
     # --- Step 3: competing-condition question not yet answered ---
     if alt is None:
@@ -109,11 +109,11 @@ def classify_oracle(case):
             return {"category": "Acute myocardial injury (cause TBD)", "bucket": "myocardial_injury"}
         return {"category": "Diagnosis incomplete", "bucket": "incomplete"}
 
-    # --- Step 4: Type 2 (Secondary) pathway -- competing acute condition present ---
+    # --- Step 4: Secondary MI pathway -- competing acute condition present ---
     if alt:
         if pathology_found:
             # Direct evidence of an acute coronary event overrides the
-            # supply/demand framing entirely -> Type 1.
+            # supply/demand framing entirely -> Primary MI.
             return {"category": "Primary MI", "bucket": "primary_mi"}
 
         if obstructive or rwma_positive:
@@ -130,17 +130,17 @@ def classify_oracle(case):
                     "bucket": "myocardial_injury_undetermined",
                 }
             if not coronary_done:
-                # An echo alone cannot rule out the principal Type 2 substrate.
+                # An echo alone cannot rule out the principal Secondary MI substrate.
                 return {"category": "Myocardial Injury - workup incomplete", "bucket": "workup_incomplete"}
             return {"category": "Myocardial Injury - Secondary MI Excluded", "bucket": "secondary_mi_excluded"}
 
         # No imaging at all. Ischemic evidence is still required: troponin plus
-        # an acute illness is injury attributable to that illness, not a Type 2 MI.
+        # an acute illness is injury attributable to that illness, not a Secondary MI.
         if not ischemic_evidence:
             return {"category": "Acute myocardial injury diagnosed", "bucket": "myocardial_injury"}
         return {"category": "Secondary MI (impression)", "bucket": "secondary_mi"}
 
-    # --- Step 5: Type 1 (Primary) pathway -- no competing acute condition ---
+    # --- Step 5: Primary MI pathway -- no competing acute condition ---
     # Pre-catheterization STEMI is emergent and diagnostic on the ECG alone.
     if is_stemi and not coronary_done:
         return {"category": "Primary MI", "bucket": "primary_mi"}
@@ -162,7 +162,7 @@ def classify_oracle(case):
         return {"category": "Primary MI", "bucket": "primary_mi"}
 
     if obstructive:
-        # Obstructive CAD is a plausible Type 1 substrate on its own, even with
+        # Obstructive CAD is a plausible Primary MI substrate on its own, even with
         # no separately documented acute pathology. NOT MINOCA.
         return {"category": "Primary MI - Likely (obstructive CAD)", "bucket": "primary_mi"}
 

@@ -259,8 +259,8 @@ for _ in range(18):
                        cm, ath, path, am, rwma, territory_for(ath, rwma))))
 
 # ======================================================================
-# I. PROCEDURE-RELATED, Types 4/5 (18) -- acute injury within 30 days of a
-#    coronary procedure or cardiac surgery. Routes out before Type 1/2.
+# I. POST PROCEDURE RELATED MI (18) -- acute injury within 30 days of a
+#    coronary procedure or cardiac surgery. Routes out before Primary/Secondary MI.
 # ======================================================================
 for _ in range(18):
     cm, ath, path = rng.choice([coronary_with_pathology, coronary_obstructive_no_pathology,

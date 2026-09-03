@@ -7,7 +7,7 @@ def app_bucket(category, tier):
     tier = tier or ""
     if cat == "Chronic myocardial injury":
         return "chronic_injury"
-    if cat == "Procedure-related MI":
+    if cat == "Post Procedure Related MI":
         return "procedure_related"
     if cat == "STEMI with non-obstructive coronaries":
         return "stemi_nonobstructive"

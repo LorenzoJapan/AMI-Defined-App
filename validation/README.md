@@ -3,7 +3,7 @@
 Independent test scripts that check the app's classification logic
 (`classify()` in `../index.html`) against a hand-derived reference
 implementation of the Fifth Universal Definition of Myocardial Infarction
-(UDMI), Box 3 (Type 1 / Primary MI) and Box 4 (Type 2 / Secondary MI)
+(UDMI), Box 3 (Primary MI) and Box 4 (Secondary MI)
 criteria. Every case is synthetic and purely categorical — no real patient
 data of any kind is used or required.
 
@@ -12,15 +12,15 @@ just the headline three:
 
 | bucket | meaning |
 | --- | --- |
-| `primary_mi` | Type 1 MI (any tier, including MINOCA working diagnosis) |
-| `secondary_mi` | Type 2 MI (any tier) |
-| `secondary_mi_excluded` | injury present, Type 2 excluded on an adequate workup |
-| `myocardial_injury_primary_excluded` | injury present, Type 1 excluded on an adequate workup |
+| `primary_mi` | Primary MI (any tier, including MINOCA working diagnosis) |
+| `secondary_mi` | Secondary MI (any tier) |
+| `secondary_mi_excluded` | injury present, Secondary MI excluded on an adequate workup |
+| `myocardial_injury_primary_excluded` | injury present, Primary MI excluded on an adequate workup |
 | `myocardial_injury_undetermined` | MI criteria met, mechanism not established |
 | `myocardial_injury` | acute injury, no ischemic evidence, no imaging yet |
 | `workup_incomplete` | coronaries never visualised — nothing can be excluded |
 | `chronic_injury` | stable troponin elevation, no rise/fall |
-| `procedure_related` | Type 4/5, routed out of scope |
+| `procedure_related` | Post Procedure Related MI, routed out of scope |
 | `stemi_nonobstructive` | STEMI with a clean angiogram — MINOCA / mimic territory |
 
 Three generators feed the same harness:
@@ -48,7 +48,7 @@ All three currently pass 300/300 with zero mismatches.
 - `shape.py` — state-shape helpers: `to_new_shape` migrates a case written in
   the original flat shape onto the current one, and the `sample_*` helpers let
   the random generators exercise the newer dimensions (troponin rise/fall vs
-  stable, multi-select ECG, the Type 4/5 gate, RWMA new vs old, territory
+  stable, multi-select ECG, the Post Procedure Related MI gate, RWMA new vs old, territory
   concordance).
 - `generate_cases*.py` — produce `cases.json`, a list of 300 case objects
   shaped exactly like the app's internal `state` object.
