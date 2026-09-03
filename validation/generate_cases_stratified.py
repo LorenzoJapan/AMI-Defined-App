@@ -25,7 +25,7 @@ import json
 import random
 
 from shape import (to_new_shape, sample_troponin, sample_ekg,
-                   sample_rwma, sample_territory)
+                   sample_rwma, sample_territory, sample_procedure)
 
 SEED = 1788318617
 random.seed(SEED)
@@ -76,11 +76,15 @@ def random_case(rng):
     # RWMA/viability-loss roughly evenly when one is.
     anatomical_modality = rng.choices(ANATOMICAL_MODALITY, weights=[28, 38, 20, 14])[0]
     rwma = sample_rwma(rng, anatomical_modality)
+    # Stress the Post Procedure Related MI pathway harder than real-world
+    # prevalence would suggest -- this generator is about coverage, not
+    # realism, and that branch has its own sub-tree worth exercising.
+    recent_procedure = (rng.random() < 0.18) if trop == "acute" else None
 
     return {
         "criteria": {"history": hist, "troponin": trop},
         "ekg": ekg,
-        "recentProcedure": (rng.random() < 0.08) if trop == "acute" else None,
+        "recentProcedure": recent_procedure,
         "altCondition": alt_condition,
         "altSeverity": rng.choice(["mild", "significant"]) if alt_condition else None,
         "knownCAD": known_cad,
@@ -92,6 +96,7 @@ def random_case(rng):
             "rwma": rwma,
             "territory": sample_territory(rng, atherosclerosis, rwma),
         },
+        "procedure": sample_procedure(rng, recent_procedure),
     }
 
 

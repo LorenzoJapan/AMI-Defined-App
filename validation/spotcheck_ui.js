@@ -36,6 +36,26 @@ async function runCase(page, c) {
   await page.click('#findings-continue');
   await page.waitForTimeout(80);
 
+  // --- Step 2 (procedure branch): Post Procedure Related MI evaluation ---
+  if (c.recentProcedure === true) {
+    const proc = c.procedure || {};
+    if (proc.type) await page.click(`[data-ptype="${proc.type}"]`);
+    if (proc.setting) await page.click(`[data-pset="${proc.setting}"]`);
+    await page.waitForTimeout(30);
+    await page.click(`[data-psed="${proc.sedationDeterioration ? 'yes' : 'no'}"]`);
+    await page.waitForTimeout(30);
+    await page.selectOption('#proc-angio', proc.angio || 'not_done');
+    await page.waitForTimeout(30);
+    await page.click(`[data-prwma="${proc.rwma || 'not_done'}"]`);
+    await page.waitForTimeout(30);
+    await page.click('#procedure-continue');
+    await page.waitForTimeout(120);
+
+    const pCategory = await page.textContent('#result-category');
+    const pTier = await page.textContent('#result-tier');
+    return { category: pCategory.trim(), tier: pTier.trim() };
+  }
+
   // --- Step 2: Clinical Context ---
   await page.click(`[data-alt="${c.altCondition ? 'yes' : 'no'}"]`);
   await page.waitForTimeout(30);

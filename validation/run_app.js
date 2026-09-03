@@ -32,8 +32,14 @@ window.__runOracleCase = function(caseData){
   state.imaging.anatomicalModality = caseData.imaging.anatomicalModality;
   state.imaging.rwma = caseData.imaging.rwma;
   state.imaging.territory = caseData.imaging.territory;
+  var proc = caseData.procedure || {};
+  state.procedure.type = proc.type != null ? proc.type : null;
+  state.procedure.setting = proc.setting != null ? proc.setting : null;
+  state.procedure.sedationDeterioration = proc.sedationDeterioration != null ? proc.sedationDeterioration : null;
+  state.procedure.angio = proc.angio != null ? proc.angio : null;
+  state.procedure.rwma = proc.rwma != null ? proc.rwma : null;
   var r = classify();
-  return { category: r.category, tier: r.tier, tone: r.tone, tierClass: r.tierClass };
+  return { category: r.category, tier: r.tier, tone: r.tone, tierClass: r.tierClass, code: r.code };
 };
 `;
 

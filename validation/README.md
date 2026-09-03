@@ -7,8 +7,9 @@ implementation of the Fifth Universal Definition of Myocardial Infarction
 criteria. Every case is synthetic and purely categorical — no real patient
 data of any kind is used or required.
 
-The suite covers the app's full outcome space — ten distinct verdicts, not
-just the headline three:
+The suite covers the app's full outcome space — thirteen distinct verdicts,
+not just the headline three. Post Procedure Related MI (Fifth UDMI Box 5 /
+Figure 6) is itself a four-way outcome, not a single flagged-out bucket:
 
 | bucket | meaning |
 | --- | --- |
@@ -20,7 +21,10 @@ just the headline three:
 | `myocardial_injury` | acute injury, no ischemic evidence, no imaging yet |
 | `workup_incomplete` | coronaries never visualised — nothing can be excluded |
 | `chronic_injury` | stable troponin elevation, no rise/fall |
-| `procedure_related` | Post Procedure Related MI, routed out of scope |
+| `procedure_related` | Post Procedure Related MI, confirmed (Figure 6's AND/OR criteria met) |
+| `procedure_excluded` | a procedural complication or workup found, but no supporting evidence of MI |
+| `procedure_workup_incomplete` | a possible Post Procedure Related MI whose angiography/imaging isn't done |
+| `procedure_no_trigger` | acute injury after a procedure, but no Box 5 working-diagnosis trigger at all |
 | `stemi_nonobstructive` | STEMI with a clean angiogram — MINOCA / mimic territory |
 
 Three generators feed the same harness:
@@ -28,15 +32,19 @@ Three generators feed the same harness:
 1. **Prevalence-weighted** (`generate_cases.py`) — inputs sampled at roughly
    realistic prevalence, then classified by both the app and the oracle.
 2. **Coverage-stratified** (`generate_cases_stratified.py`) — sampling weights
-   deliberately shifted toward variety rather than real-world prevalence.
+   deliberately shifted toward variety rather than real-world prevalence,
+   including a heavier weighting toward the Post Procedure Related MI branch.
 3. **Category-targeted** (`generate_cases_by_category.py`) — the strictest
-   pass: for each of the ten outcomes, the exact clinical constraints required
-   to produce it are derived *first*, and cases are then engineered to satisfy
-   them. Generator intent is cross-checked against `oracle.py` before the app
-   is involved at all, so a disagreement between the two shows up as a
-   generation-time failure rather than a silent test that proves nothing.
+   pass: for each of the thirteen outcomes, the exact clinical constraints
+   required to produce it are derived *first*, and cases are then engineered
+   to satisfy them. Generator intent is cross-checked against `oracle.py`
+   before the app is involved at all, so a disagreement between the two shows
+   up as a generation-time failure rather than a silent test that proves
+   nothing.
 
-All three currently pass 300/300 with zero mismatches.
+Prevalence-weighted and coverage-stratified currently pass 300/300; the
+category-targeted pass covers 330 cases (13 outcomes × more than one
+construction each) and also passes 330/330 — all three with zero mismatches.
 
 ## How it works
 
@@ -48,10 +56,12 @@ All three currently pass 300/300 with zero mismatches.
 - `shape.py` — state-shape helpers: `to_new_shape` migrates a case written in
   the original flat shape onto the current one, and the `sample_*` helpers let
   the random generators exercise the newer dimensions (troponin rise/fall vs
-  stable, multi-select ECG, the Post Procedure Related MI gate, RWMA new vs old, territory
-  concordance).
-- `generate_cases*.py` — produce `cases.json`, a list of 300 case objects
-  shaped exactly like the app's internal `state` object.
+  stable, multi-select ECG, the Post Procedure Related MI gate and its own
+  `procedure` sub-fields, RWMA new vs old, territory concordance).
+- `generate_cases*.py` — produce `cases.json`, a list of case objects shaped
+  exactly like the app's internal `state` object (300 for the prevalence-
+  weighted and coverage-stratified generators, 330 for the category-targeted
+  one).
 - `run_app.js` — runs every case through the app's **actual, live**
   `classify()` function. Since the app wraps its logic in an IIFE (nothing is
   exposed on `window`), this script builds a throwaway copy of `../index.html`

@@ -17,11 +17,21 @@ ACUTE MYOCARDIAL INJURY (necessary for everything below): troponin above the
 rise/fall is CHRONIC injury -- the acute criterion is never met, so no MI of
 any type can be established from it.
 
-POST PROCEDURE RELATED MI: acute injury within 30 days of a coronary
-procedure or cardiac surgery is adjudicated against the procedure-related
-criteria, which carry their own biomarker thresholds. This tool adjudicates
-Primary MI and Secondary MI only, so such cases are flagged and routed out
-rather than being forced into one of those two verdicts.
+POST PROCEDURE RELATED MI (Fifth UDMI Box 5 / Figure 6): acute injury within
+30 days of a coronary procedure or cardiac surgery is adjudicated on its own
+criteria, which do not use a cardiac biomarker threshold and are identical for
+percutaneous and surgical procedures. The Box 5 working-diagnosis trigger is
+symptoms of ischemia, new/presumed-new ischemic ECG changes, new pathological
+Q waves, OR unexplained sudden clinical deterioration under sedation -- no
+trigger, no possible diagnosis. Figure 6 then branches on timing: a
+complication identified immediately, or a procedure performed for an evolving
+MI, needs BOTH angiographic evidence of a coronary complication AND new/
+presumed-new RWMA or loss of viable myocardium in the treated territory to
+confirm; new symptoms after an initially uncomplicated procedure, within 30
+days, needs only ONE of the two. A complication without supporting imaging (or
+neither on a complete workup) is "Complication without Myocardial Infarction",
+not a confirmed diagnosis -- and not the same as ruling out an MI unrelated to
+the procedure, which still needs the Primary/Secondary pathway.
 
 ISCHEMIC EVIDENCE (Box 3/4, criterion 2) is any of:
   - symptoms/history c/w an acute ischemic syndrome (ACS/USA or AMI)
@@ -97,11 +107,56 @@ def classify_oracle(case):
 
     # From here the ACUTE injury criterion IS met.
 
-    # --- Step 2: Post Procedure Related MI routes out ---
+    # --- Step 2: Post Procedure Related MI (Fifth UDMI Box 5 / Figure 6) ---
     if recent_procedure is None:
         return {"category": "Diagnosis incomplete", "bucket": "incomplete"}
     if recent_procedure:
-        return {"category": "Post Procedure Related MI", "bucket": "procedure_related"}
+        proc = case.get("procedure") or {}
+        sedation_trigger = proc.get("sedationDeterioration") is True
+        working_trigger = hist or ecg_ischemic or sedation_trigger
+
+        if not working_trigger:
+            return {"category": "Acute myocardial injury after a cardiac procedure",
+                    "bucket": "procedure_no_trigger"}
+
+        setting = proc.get("setting")
+        if setting is None:
+            return {"category": "Possible Post Procedure Related MI", "bucket": "incomplete"}
+
+        immediate_setting = setting == "immediate"
+        angio = proc.get("angio")
+        angio_done = angio is not None and angio != "not_done"
+        angio_none = angio == "none"
+        ANGIO_DELAYED = {"restenosis_recoil", "stent_thrombosis", "graft_failure"}
+        angio_eligible_delayed = angio_done and not angio_none and angio in ANGIO_DELAYED
+
+        rwma_val = proc.get("rwma")
+        imaging_done = rwma_val is not None and rwma_val != "not_done"
+        new_rwma = rwma_val == "new"
+
+        if immediate_setting:
+            # Figure 6, left branch: BOTH angiographic and imaging evidence
+            # are required to confirm.
+            if not angio_done or not imaging_done:
+                return {"category": "Possible Post Procedure Related MI",
+                        "bucket": "procedure_workup_incomplete"}
+            if angio_none or not new_rwma:
+                return {"category": "Complication without Myocardial Infarction",
+                        "bucket": "procedure_excluded"}
+            return {"category": "Post Procedure Related MI", "bucket": "procedure_related"}
+
+        # Figure 6, right branch: new symptoms after an initially
+        # uncomplicated procedure, within 30 days -- EITHER alone confirms.
+        if not angio_done and not imaging_done:
+            return {"category": "Possible Post Procedure Related MI",
+                    "bucket": "procedure_workup_incomplete"}
+        if angio_eligible_delayed or new_rwma:
+            return {"category": "Post Procedure Related MI", "bucket": "procedure_related"}
+        if angio_done and imaging_done:
+            return {"category": "Complication without Myocardial Infarction",
+                    "bucket": "procedure_excluded"}
+        return {"category": "Possible Post Procedure Related MI",
+                "bucket": "procedure_workup_incomplete"}
 
     # --- Step 3: competing-condition question not yet answered ---
     if alt is None:

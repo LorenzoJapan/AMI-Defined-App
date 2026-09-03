@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Acute MI Defined</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Clinician-facing Universal Definition of Myocardial Infarction (UDMI), Fifth edition (2026), Primary vs Secondary MI classification prototype.">
+<meta name="description" content="Clinician-facing Universal Definition of Myocardial Infarction (UDMI), Fifth edition (2026), Primary, Secondary, and Post Procedure Related MI classification prototype.">
 <style>
 /* ============================================================
    MI NAVIGATOR — DESIGN TOKENS
@@ -488,7 +488,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
     <!-- SCREEN: FINDINGS -->
     <section class="screen screen-tight" id="screen-findings" data-screen="findings">
       <div class="screen-head screen-head-tight">
-        <div class="eyebrow">Step 1 of 3</div>
+        <div class="eyebrow" id="findings-eyebrow">Step 1 of 3</div>
         <h1 class="screen-title-sm">Clinical Presentation</h1>
       </div>
 
@@ -536,6 +536,74 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
         <button type="button" class="link-reset" id="findings-reset">Start new or edit current</button>
         <span class="foot-sep" aria-hidden="true">·</span>
         <button type="button" class="link-reset" id="about-open">About</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: PROCEDURE (Post Procedure Related MI — Fifth UDMI Box 5 / Figure 6) -->
+    <section class="screen" id="screen-procedure" data-screen="procedure" hidden>
+      <div class="screen-head screen-head-tight">
+        <div class="eyebrow">Step 2 of 2 · Post Procedure Related MI</div>
+        <h1 class="screen-title-sm">Procedure-Related Evaluation</h1>
+        <p class="screen-sub screen-sub-sm">This diagnosis does not rely on a biomarker threshold — it is adjudicated on timing, angiography, and imaging instead.</p>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6M3 21l4-1 11-11-3-3L4 17l-1 4z"/></svg></span>Procedure type?</div>
+        <div class="card-note-sm">Determines the ICD-11 code only — the diagnostic criteria are identical either way.</div>
+        <div class="segmented" role="group" aria-label="Procedure type">
+          <button type="button" data-ptype="percutaneous" aria-pressed="false">Percutaneous</button>
+          <button type="button" data-ptype="surgical" aria-pressed="false">Surgical</button>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg></span>When did it arise?</div>
+        <div class="card-note-sm">Immediately, or during a procedure done for an evolving MI, needs both angiographic and imaging evidence. New symptoms after an initially uncomplicated procedure need only one.</div>
+        <div class="segmented" role="group" aria-label="Timing of the suspected complication">
+          <button type="button" data-pset="immediate" aria-pressed="false">Immediate / evolving MI</button>
+          <button type="button" data-pset="delayed" aria-pressed="false">Delayed (new sx, ≤30d)</button>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Unexplained sudden deterioration under sedation?</div>
+        <div class="card-note-sm">An alternate trigger alongside the symptoms/ECG changes already answered in Step 1.</div>
+        <div class="segmented" role="group" aria-label="Unexplained sudden clinical deterioration under sedation">
+          <button type="button" data-psed="no" aria-pressed="false">No</button>
+          <button type="button" data-psed="yes" aria-pressed="false">Yes</button>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span>Coronary angiography finding?</div>
+        <select class="text-input" id="proc-angio">
+          <option value="not_done">Not performed since the procedure</option>
+          <option value="none">Performed — no complication identified</option>
+          <option value="side_branch_dissection_etc">Side branch occlusion, iatrogenic dissection, no/slow flow, embolism, or coronary impingement</option>
+          <option value="stent_thrombosis">Stent thrombosis</option>
+          <option value="graft_failure">Bypass graft failure</option>
+          <option value="restenosis_recoil">Restenosis or recoil (within 30 days)</option>
+        </select>
+      </div>
+
+      <div class="card card-tight">
+        <div class="card-title-sm"><span class="q-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg></span>Imaging in the treated territory?</div>
+        <div class="card-note-sm">New or presumed-new RWMA / loss of viable myocardium, in an ischemic pattern, within the territory of the treated vessel.</div>
+        <div class="segmented segmented-3" role="group" aria-label="Cardiac imaging in the treated territory">
+          <button type="button" data-prwma="not_done" aria-pressed="false">Not performed</button>
+          <button type="button" data-prwma="no" aria-pressed="false">None</button>
+          <button type="button" data-prwma="new" aria-pressed="false">New</button>
+        </div>
+      </div>
+
+      <div class="nav-actions" style="display:flex; gap:12px; margin-top:auto; padding-top:4px;">
+        <button class="btn btn-secondary" id="procedure-back">Back</button>
+        <button class="btn btn-primary btn-block" id="procedure-continue" disabled>See impression</button>
+      </div>
+
+      <p class="disclaimer disclaimer-sm">Decision support only — not a substitute for clinical judgment. No patient-identifying information is stored or transmitted.</p>
+      <div class="foot-links">
+        <button type="button" class="link-reset" id="procedure-reset">Start new or edit current</button>
       </div>
     </section>
 
@@ -673,6 +741,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
         <div class="ric" id="result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
         <div class="rcat" id="result-category">Select ECG pattern to begin</div>
         <div class="rtier" id="result-tier">—</div>
+        <div class="code-pill" id="result-code" hidden style="margin-top:var(--space-3);"></div>
       </div>
 
       <div class="card">
@@ -697,6 +766,7 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
     <button class="nav-btn" data-nav="findings" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><span>Presentation</span></button>
     <button class="nav-btn" data-nav="context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg><span>Context</span></button>
     <button class="nav-btn" data-nav="imaging"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>Evaluation</span></button>
+    <button class="nav-btn" data-nav="procedure" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5l6 6M3 21l4-1 11-11-3-3L4 17l-1 4z"/></svg><span>Procedure</span></button>
     <button class="nav-btn" data-nav="result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Diagnostic Summary</span></button>
   </nav>
 
@@ -709,10 +779,10 @@ main.main-tight{ padding-top:4px; padding-bottom:calc(68px + env(safe-area-inset
         </button>
       </div>
       <div class="modal-body">
-        <p>Acute MI Defined is a clinical decision-support tool that walks through the Universal Definition of Myocardial Infarction (UDMI) — Fifth edition (2026) — to help classify a case as Primary MI, Secondary MI, or not yet established, with a full, source-cited reasoning trail behind every result.</p>
+        <p>Acute MI Defined is a clinical decision-support tool that walks through the Universal Definition of Myocardial Infarction (UDMI) — Fifth edition (2026) — to help classify a case as Primary MI, Secondary MI, Post Procedure Related MI, or not yet established, with a full, source-cited reasoning trail behind every result.</p>
         <p><strong>Medical disclaimer:</strong> This app is intended for use by licensed clinicians as a decision-support aid only. It does not provide medical advice, diagnosis, or treatment, and must not be used as a substitute for independent clinical judgment, professional training, or consultation with a qualified healthcare provider. It has not been reviewed, cleared, or approved by the FDA or any other regulatory body and is not a certified medical device. Always use your own clinical judgment, and consult a physician or other qualified health provider with any questions about a patient's condition or care.</p>
         <p><strong>What the confidence tiers mean.</strong> Every result carries one tier, used consistently across all pathways: <strong>Confirmed</strong> — criteria met with a demonstrated mechanism. <strong>Likely</strong> — criteria met and the mechanism is supported but not demonstrated. <strong>Considered</strong> — a working impression pending further workup. <strong>Excluded</strong> — an adequate workup was performed and the criteria are not met. <strong>Workup incomplete</strong> — the data so far cannot settle the question, most often because the coronary arteries were never visualised.</p>
-        <p><strong>Scope.</strong> This tool adjudicates <strong>Primary MI</strong> and <strong>Secondary MI</strong>. <strong>Post Procedure Related MI</strong> is detected and flagged, but not adjudicated — it carries its own biomarker thresholds and supporting-evidence requirements. Sudden cardiac death occurring before biomarkers can be obtained is also out of scope.</p>
+        <p><strong>Scope.</strong> This tool adjudicates <strong>Primary MI</strong>, <strong>Secondary MI</strong>, and <strong>Post Procedure Related MI</strong> — the last against Box 5 / Figure 6, which does not use a cardiac biomarker threshold and applies the same criteria whether the procedure was percutaneous or surgical. Sudden cardiac death occurring before biomarkers can be obtained is out of scope.</p>
         <p>No patient-identifying information is stored or transmitted — all data entered stays on this device only.</p>
         <p><strong>Source:</strong> Executive Group on behalf of the Joint ESC/ACC/AHA/WHF Task Force for the Universal Definition of Myocardial Infarction. Fifth universal definition of myocardial infarction (2026). J Am Coll Cardiol. 2026. Co-published in Eur Heart J, Circulation, Glob Heart.</p>
         <div class="modal-credit">Developed by MDGadgetz LLC.</div>
@@ -752,32 +822,40 @@ var DEFAULT_STATE = {
   knownCAD:null,       // true | false
   imaging:{coronaryModality:"none", pathology:"none", atherosclerosis:null,
            anatomicalModality:"none", rwma:null, /* null | 'no' | 'new' | 'chronic' */
-           territory:null /* null | 'unknown' | 'concordant' | 'discordant' */}
+           territory:null /* null | 'unknown' | 'concordant' | 'discordant' */},
+  procedure:{
+    type:null,                  // null | 'percutaneous' | 'surgical' — display/ICD-11 code only, doesn't change the criteria
+    setting:null,                // null | 'immediate' | 'delayed' — Figure 6's AND-branch vs OR-branch entry point
+    sedationDeterioration:null,  // null | true | false — Box 5's 4th working-diagnosis trigger
+    angio:null,                  // null | 'not_done' | 'none' | 'side_branch_dissection_etc' | 'stent_thrombosis' | 'graft_failure' | 'restenosis_recoil'
+    rwma:null                    // null | 'not_done' | 'no' | 'new' — new/presumed-new RWMA or loss of viable myocardium in the treated territory
+  }
 };
 
 var state = loadState();
 
 function loadState(){
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788404565");
+    var raw = localStorage.getItem("mi_navigator_state_b1788447264");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
       merged.criteria = Object.assign({}, DEFAULT_STATE.criteria, parsed.criteria);
       merged.imaging = Object.assign({}, DEFAULT_STATE.imaging, parsed.imaging);
+      merged.procedure = Object.assign({}, DEFAULT_STATE.procedure, parsed.procedure);
       return merged;
     }
   }catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788404565", JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem("mi_navigator_state_b1788447264", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
    NAVIGATION
    ============================================================ */
-var SCREENS = ["findings","context","imaging","result"];
+var SCREENS = ["findings","context","imaging","procedure","result"];
 
 function goTo(screen){
   SCREENS.forEach(function(s){
@@ -797,11 +875,15 @@ function goTo(screen){
 document.querySelectorAll(".nav-btn").forEach(function(btn){
   btn.addEventListener("click", function(){ goTo(btn.getAttribute("data-nav")); });
 });
-document.getElementById("findings-continue").addEventListener("click", function(){ goTo("context"); });
+document.getElementById("findings-continue").addEventListener("click", function(){
+  goTo(state.recentProcedure === true ? "procedure" : "context");
+});
 document.getElementById("context-back").addEventListener("click", function(){ goTo("findings"); });
 document.getElementById("context-continue").addEventListener("click", function(){ goTo("imaging"); });
 document.getElementById("img-back").addEventListener("click", function(){ goTo("context"); });
 document.getElementById("img-continue").addEventListener("click", function(){ goTo("result"); });
+document.getElementById("procedure-back").addEventListener("click", function(){ goTo("findings"); });
+document.getElementById("procedure-continue").addEventListener("click", function(){ goTo("result"); });
 
 /* Custom in-page confirm dialog — replaces window.confirm(), which some
    embedded/iframe contexts (e.g. the published Artifact preview) can block
@@ -871,6 +953,7 @@ function resetAssessment(){
 document.getElementById("findings-reset").addEventListener("click", resetAssessment);
 document.getElementById("imaging-reset").addEventListener("click", resetAssessment);
 document.getElementById("context-reset").addEventListener("click", resetAssessment);
+document.getElementById("procedure-reset").addEventListener("click", resetAssessment);
 
 function openAbout(){ scrollShellToTop(); document.getElementById("about-overlay").hidden = false; }
 function closeAbout(){ document.getElementById("about-overlay").hidden = true; }
@@ -975,6 +1058,7 @@ function renderFindings(){
     state.ekg !== null && procAnswered
   );
   document.getElementById("context-continue").disabled = !altAnswered;
+  updateNavForBranch();
   updateStatusStrip();
 }
 
@@ -1052,6 +1136,71 @@ function renderImaging(){
 }
 
 /* ============================================================
+   SCREEN: PROCEDURE (Post Procedure Related MI)
+   ============================================================ */
+document.querySelectorAll("[data-ptype]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.procedure.type = b.getAttribute("data-ptype"); saveState(); renderProcedure();
+  });
+});
+document.querySelectorAll("[data-pset]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.procedure.setting = b.getAttribute("data-pset"); saveState(); renderProcedure();
+  });
+});
+document.querySelectorAll("[data-psed]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.procedure.sedationDeterioration = b.getAttribute("data-psed") === "yes"; saveState(); renderProcedure();
+  });
+});
+document.getElementById("proc-angio").addEventListener("change", function(e){
+  state.procedure.angio = e.target.value; saveState(); renderProcedure();
+});
+document.querySelectorAll("[data-prwma]").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.procedure.rwma = b.getAttribute("data-prwma"); saveState(); renderProcedure();
+  });
+});
+function renderProcedure(){
+  document.querySelectorAll("[data-ptype]").forEach(function(b){
+    b.setAttribute("aria-pressed", state.procedure.type === b.getAttribute("data-ptype") ? "true" : "false");
+  });
+  document.querySelectorAll("[data-pset]").forEach(function(b){
+    b.setAttribute("aria-pressed", state.procedure.setting === b.getAttribute("data-pset") ? "true" : "false");
+  });
+  document.querySelectorAll("[data-psed]").forEach(function(b){
+    var v = b.getAttribute("data-psed") === "yes";
+    b.setAttribute("aria-pressed", state.procedure.sedationDeterioration === v ? "true" : "false");
+  });
+  document.getElementById("proc-angio").value = state.procedure.angio || "not_done";
+  document.querySelectorAll("[data-prwma]").forEach(function(b){
+    b.setAttribute("aria-pressed", state.procedure.rwma === b.getAttribute("data-prwma") ? "true" : "false");
+  });
+  /* Timing/setting governs which branch of Figure 6 applies (AND vs OR), but
+     only matters once there's a working-diagnosis trigger to adjudicate in
+     the first place — classify() resolves "no qualifying trigger" without
+     ever consulting it. Gating on setting unconditionally would strand a
+     genuinely-answered no-trigger case behind a disabled button. */
+  var histTrig = state.criteria.history === true;
+  var ekgTrig = Array.isArray(state.ekg) && state.ekg.length > 0;
+  var sedTrig = state.procedure.sedationDeterioration === true;
+  var hasWorkingTrigger = histTrig || ekgTrig || sedTrig;
+  document.getElementById("procedure-continue").disabled = hasWorkingTrigger && state.procedure.setting === null;
+  updateStatusStrip();
+}
+function updateNavForBranch(){
+  var isProc = state.recentProcedure === true;
+  var ctxBtn = document.querySelector('.nav-btn[data-nav="context"]');
+  var imgBtn = document.querySelector('.nav-btn[data-nav="imaging"]');
+  var procBtn = document.querySelector('.nav-btn[data-nav="procedure"]');
+  if(ctxBtn) ctxBtn.hidden = isProc;
+  if(imgBtn) imgBtn.hidden = isProc;
+  if(procBtn) procBtn.hidden = !isProc;
+  var eyebrow = document.getElementById("findings-eyebrow");
+  if(eyebrow) eyebrow.textContent = isProc ? "Step 1 of 2" : "Step 1 of 3";
+}
+
+/* ============================================================
    STATUS STRIP
    ============================================================ */
 function updateStatusStrip(){
@@ -1094,12 +1243,12 @@ function metLine(met, text, src){ return {state:met?"met":"unmet", text:text, sr
    has not been ruled out, and showing it as a plain ✗ overstates the workup. */
 function notAssessedLine(text, src){ return {state:"unknown", text:text, src:src}; }
 
-function finishClassify(category, tier, tone, trail, next){
+function finishClassify(category, tier, tone, trail, next, code){
   var tierClass = "neutral";
   if(/confirmed/i.test(tier)) tierClass = "confirmed";
   else if(/likely|considered/i.test(tier)) tierClass = "likely";
   else if(/excluded/i.test(category)||/excluded/i.test(tier)) tierClass = "excluded";
-  return {category:category, tier:tier, tone:tone, trail:trail, next:next, tierClass:tierClass};
+  return {category:category, tier:tier, tone:tone, trail:trail, next:next, tierClass:tierClass, code:code||null};
 }
 
 function classify(){
@@ -1160,20 +1309,115 @@ function classify(){
       ["Serial troponin does not show a rise/fall pattern above the 99th-percentile URL on this data — the biomarker (injury) criterion for MI is not established."]);
   }
 
-  /* ---------- Post Procedure Related MI gate ----------
+  /* ---------- Post Procedure Related MI pathway (Fifth UDMI Box 5 / Figure 6) ----------
      Acute injury within 30 days of a coronary procedure or cardiac surgery is
-     adjudicated against the procedure-related criteria, which carry their own
-     biomarker thresholds. This tool adjudicates Primary and Secondary MI
-     only, so it says so explicitly rather than silently returning one. */
+     adjudicated on its own criteria, which do not rely on a cardiac biomarker
+     threshold and are identical for percutaneous and surgical procedures.
+     Box 5's working-diagnosis trigger is symptoms, ischemic ECG changes, new
+     Q waves (all captured on Step 1), OR unexplained sudden deterioration
+     under sedation (captured here). Figure 6 then branches on timing: a
+     complication identified immediately, or a procedure performed for an
+     evolving MI, needs BOTH angiographic and imaging evidence to confirm;
+     new symptoms after an initially uncomplicated procedure, within 30 days,
+     needs only ONE of the two. */
   if(state.recentProcedure === null){
     return finishClassify("Diagnosis incomplete", "Answer the remaining question to continue", "neutral", trail, []);
   }
   if(state.recentProcedure === true){
-    trail.push(metLine(true, "Coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — Post Procedure Related MI"));
-    return finishClassify("Post Procedure Related MI", "Outside this tool's scope", "warning", trail,
-      ["Acute myocardial injury following a recent coronary procedure or cardiac surgery is adjudicated as a Post Procedure Related MI — whether after PCI, stent thrombosis, restenosis, or cardiac surgery — rather than as a Primary or Secondary MI.",
-       "Post Procedure Related MI carries its own biomarker thresholds and supporting-evidence requirements, which this tool does not implement. Adjudicate against those criteria directly.",
-       "If the event is judged unrelated to the procedure, answer No to that question to re-enter the Primary / Secondary MI pathway."]);
+    trail.push(metLine(true, "Coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI, Box 5"));
+
+    var proc = state.procedure;
+    var sedationTrigger = proc.sedationDeterioration === true;
+    if(proc.sedationDeterioration !== null){
+      trail.push(metLine(sedationTrigger, "Unexplained sudden clinical deterioration under sedation", "Fifth UDMI, Box 5"));
+    }
+    var workingTrigger = histConfirmed || ekgAny || sedationTrigger;
+
+    if(!workingTrigger){
+      return finishClassify("Acute myocardial injury after a cardiac procedure", "No qualifying trigger for Post Procedure Related MI", "warning", trail,
+        ["Acute injury is present, but Box 5 requires at least one of: symptoms consistent with acute myocardial ischemia, new/presumed-new ischemic ECG changes, pathological Q waves, or unexplained sudden clinical deterioration under sedation — none is present on this data.",
+         "The diagnosis is more likely with higher and increasing biomarker levels — e.g. rising above 5x URL by 6h for an intervention, or 35x URL by 24h for surgery, relative to pre-procedural levels.",
+         "Re-answer if a qualifying symptom, ECG change, or deterioration develops."]);
+    }
+    trail.push(metLine(true, "Symptoms, ECG changes, or unexplained deterioration qualifying for a possible Post Procedure Related MI", "Fifth UDMI, Box 5"));
+
+    if(proc.setting === null){
+      return finishClassify("Possible Post Procedure Related MI", "Answer the remaining question to continue", "neutral", trail, []);
+    }
+
+    var immediateSetting = proc.setting === "immediate";
+    trail.push(assumedLine(immediateSetting
+      ? "Complication identified immediately, or the procedure was performed for an evolving MI — Figure 6 requires both angiographic and imaging evidence"
+      : "New symptoms/signs after an initially uncomplicated procedure, within 30 days — Figure 6 requires either angiographic or imaging evidence alone",
+      "Fifth UDMI, Figure 6"));
+
+    var typeLabel = proc.type === "surgical" ? "surgical" : proc.type === "percutaneous" ? "percutaneous" : null;
+    var code = proc.type === "surgical" ? "BA41.0C or BA41.1C" : proc.type === "percutaneous" ? "BA41.0B or BA41.1B" : null;
+
+    var ANGIO_DELAYED = ["restenosis_recoil", "stent_thrombosis", "graft_failure"];
+    var ANGIO_LABELS = {
+      none:"no complication identified",
+      side_branch_dissection_etc:"side branch occlusion, iatrogenic dissection, no/slow flow, embolism, or coronary impingement",
+      stent_thrombosis:"stent thrombosis",
+      graft_failure:"bypass graft failure",
+      restenosis_recoil:"restenosis or recoil"
+    };
+    var angio = proc.angio;
+    var angioDone = angio !== null && angio !== "not_done";
+    var angioNone = angio === "none";
+    var angioEligibleDelayed = angioDone && !angioNone && ANGIO_DELAYED.indexOf(angio) >= 0;
+    if(angioDone){
+      trail.push(metLine(!angioNone, "Angiographic evidence of a procedural coronary complication ("+ANGIO_LABELS[angio]+")", "Fifth UDMI, Box 5 / Figure 6"));
+    } else {
+      trail.push(notAssessedLine("Coronary angiography since the index procedure — not performed", "Fifth UDMI, Box 5 — needed to identify a procedural coronary complication"));
+    }
+
+    var rwmaVal = proc.rwma;
+    var imagingDone = rwmaVal !== null && rwmaVal !== "not_done";
+    var newRWMA = rwmaVal === "new";
+    if(imagingDone){
+      trail.push(metLine(newRWMA, "New or presumed-new RWMA / loss of viable myocardium in the treated territory", "Fifth UDMI, Box 5 / Figure 6"));
+    } else {
+      trail.push(notAssessedLine("Cardiac imaging in the treated territory — not performed", "Fifth UDMI, Box 5 — needed to identify a new wall-motion or viability abnormality"));
+    }
+
+    var confirmed = false, complicationButNoMI = false, unrelated = false, workupIncomplete = false;
+    if(immediateSetting){
+      if(!angioDone || !imagingDone){ workupIncomplete = true; }
+      else if(angioNone){ unrelated = true; }
+      else if(newRWMA){ confirmed = true; }
+      else { complicationButNoMI = true; }
+    } else {
+      if(!angioDone && !imagingDone){ workupIncomplete = true; }
+      else if(angioEligibleDelayed || newRWMA){ confirmed = true; }
+      else if(angioDone && imagingDone){ unrelated = true; }
+      else { workupIncomplete = true; }
+    }
+
+    if(confirmed){
+      var codeSuffix = code ? " ("+code+")" : "";
+      var catLabel = "Post Procedure Related MI" + (typeLabel ? " — " + typeLabel : "");
+      return finishClassify(catLabel, "Confirmed", "critical", trail,
+        ["Procedure-related myocardial infarction confirmed" + codeSuffix + " — manage per your institution's protocol for a periprocedural infarction.",
+         "Notify the proceduralist or surgical team and document the specific complication for quality review.",
+         "This diagnosis does not rely on a cardiac biomarker threshold — biomarker trend supports, but does not itself confirm or exclude, the diagnosis."],
+        code);
+    }
+    if(complicationButNoMI){
+      return finishClassify("Complication without Myocardial Infarction", "Excluded", "success", trail,
+        ["A procedural coronary complication was identified, but there is no new or presumed-new wall-motion abnormality or loss of viable myocardium to support it — Figure 6 routes this to a complication without myocardial infarction, not a confirmed diagnosis.",
+         "Manage the complication itself, and continue to trend biomarkers — imaging can lag behind or under-detect a small territory of injury."]);
+    }
+    if(unrelated){
+      return finishClassify("Complication without Myocardial Infarction", "Excluded", "success", trail,
+        ["No procedural coronary complication and no new wall-motion/viability abnormality were identified in the treated territory — this presentation does not meet the Post Procedure Related MI criteria on this workup.",
+         "If ischemic symptoms and injury persist, work this up as a Primary or Secondary MI unrelated to the index procedure — answer No to the procedure question in Step 1 to re-enter that pathway."]);
+    }
+    return finishClassify("Possible Post Procedure Related MI", "Workup incomplete", "warning", trail,
+      ["A qualifying trigger for a possible Post Procedure Related MI is present, but the coronary angiography and/or cardiac imaging needed to confirm or exclude it hasn't been completed.",
+       immediateSetting
+         ? "Immediately after the procedure, or when it was performed for an evolving MI, both angiographic and imaging evidence are required — complete whichever is missing."
+         : "For new symptoms after an initially uncomplicated procedure, either angiographic or imaging evidence alone can confirm the diagnosis — obtain at least one."]);
   }
   trail.push(metLine(false, "No coronary procedure or cardiac surgery within the preceding 30 days", "Fifth UDMI — rules out a Post Procedure Related MI"));
 
@@ -1414,6 +1658,9 @@ function renderResult(){
   document.getElementById("result-tier").textContent = r.tier;
   var iconMap = {critical:"alert", warning:"alert", success:"check", neutral:"heart"};
   document.getElementById("result-icon").innerHTML = icon(iconMap[r.tone] || "heart");
+  var codeEl = document.getElementById("result-code");
+  if(r.code){ codeEl.hidden = false; codeEl.textContent = "ICD-11: " + r.code; }
+  else { codeEl.hidden = true; codeEl.textContent = ""; }
 
   var trail = document.getElementById("result-trail");
   trail.innerHTML = "";
@@ -1440,6 +1687,7 @@ document.getElementById("result-export").addEventListener("click", function(){
   lines.push("ACUTE MI DEFINED — DIAGNOSTIC SUMMARY");
   lines.push("Category: " + r.category);
   lines.push("Confidence tier: " + r.tier);
+  if(r.code) lines.push("ICD-11: " + r.code);
   lines.push("");
   lines.push("Reasoning trail:");
   r.trail.forEach(function(l){
@@ -1472,6 +1720,8 @@ function renderAll(){
   renderFindings();
   checkStemi();
   renderImaging();
+  renderProcedure();
+  updateNavForBranch();
   updateStatusStrip();
 }
 renderAll();

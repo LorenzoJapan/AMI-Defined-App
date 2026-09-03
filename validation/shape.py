@@ -46,6 +46,9 @@ def to_new_shape(case):
         c["recentProcedure"] = False if crit["troponin"] == "acute" else None
     if "altSeverity" not in c:
         c["altSeverity"] = "significant" if c.get("altCondition") else None
+    if "procedure" not in c:
+        c["procedure"] = {"type": None, "setting": None, "sedationDeterioration": None,
+                           "angio": None, "rwma": None}
 
     img = dict(c["imaging"])
     rwma = img.get("rwma")
@@ -97,3 +100,21 @@ def sample_territory(rng, atherosclerosis, rwma):
     if rwma == "new" and atherosclerosis in ("obstructive", "nonobstructive"):
         return rng.choice([None, "unknown", "concordant", "discordant"])
     return None
+
+
+ANGIO_VALUES = ["not_done", "none", "side_branch_dissection_etc", "stent_thrombosis",
+                "graft_failure", "restenosis_recoil"]
+
+
+def sample_procedure(rng, recent_procedure):
+    """Post Procedure Related MI sub-fields -- only meaningful when recentProcedure is True."""
+    if not recent_procedure:
+        return {"type": None, "setting": None, "sedationDeterioration": None,
+                "angio": None, "rwma": None}
+    return {
+        "type": rng.choice(["percutaneous", "surgical"]),
+        "setting": rng.choice(["immediate", "delayed"]),
+        "sedationDeterioration": rng.choice([True, False, False, False]),
+        "angio": rng.choice(ANGIO_VALUES),
+        "rwma": rng.choice(["not_done", "no", "new"]),
+    }
