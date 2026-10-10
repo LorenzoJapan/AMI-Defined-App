@@ -25,7 +25,8 @@ Each step includes a **Start new or edit current** link — opening a two-option
 
 ## Design principles
 
-- **No patient-identifying information is stored or transmitted.** All state lives in the browser's `localStorage` on the device it's used on; there is no backend and nothing is sent over the network.
+- **No patient-identifying information is stored or transmitted.** All state lives in the browser's `sessionStorage` for the current tab only — it survives a reload but is cleared when the tab closes, so a previous case never carries over on a shared workstation. There is no backend and nothing is sent over the network.
+- **No free-text, date, or identifier fields, and no network calls.** The app's position outside HIPAA scope depends on this. Any change that adds one requires a HIPAA review first.
 - **No opaque scoring.** Every classification is produced by explicit, human-readable rules tied to a specific UDMI citation — never a black-box score.
 - **Decision support only.** This tool does not replace clinical judgment and is not a diagnostic device.
 

@@ -16,7 +16,7 @@ for (const r of JSON.parse(fs.readFileSync(COMPARISON_PATH, 'utf8'))) compById[r
 const ids = JSON.parse(fs.readFileSync('spotcheck_ids.json', 'utf8'));
 
 async function runCase(page, c) {
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => sessionStorage.clear());
   await page.reload();
 
   // --- Step 1: Diagnosis ---

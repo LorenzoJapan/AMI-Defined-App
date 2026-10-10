@@ -59,7 +59,7 @@ function buildHookFile() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto('file://' + HOOK_PATH);
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => sessionStorage.clear());
   await page.reload();
 
   const results = [];

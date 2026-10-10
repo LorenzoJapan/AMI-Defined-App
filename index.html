@@ -835,8 +835,11 @@ var DEFAULT_STATE = {
 var state = loadState();
 
 function loadState(){
+  /* One-time cleanup: earlier versions kept the last case in localStorage,
+     where it survived across sessions on shared workstations. */
+  try{ localStorage.removeItem("mi_navigator_state_b1788447264"); }catch(e){}
   try{
-    var raw = localStorage.getItem("mi_navigator_state_b1788447264");
+    var raw = sessionStorage.getItem("mi_navigator_state_b1788447264");
     if(raw){
       var parsed = JSON.parse(raw);
       var merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
@@ -849,7 +852,7 @@ function loadState(){
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 function saveState(){
-  try{ localStorage.setItem("mi_navigator_state_b1788447264", JSON.stringify(state)); }catch(e){}
+  try{ sessionStorage.setItem("mi_navigator_state_b1788447264", JSON.stringify(state)); }catch(e){}
 }
 
 /* ============================================================
