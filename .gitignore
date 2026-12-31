@@ -1,0 +1,17 @@
+.DS_Store
+*.log
+node_modules/
+
+# validation build artifacts (regenerate with the scripts in validation/)
+validation/cases.json
+validation/app_results.json
+validation/comparison.json
+validation/comparison_by_category.json
+validation/spotcheck_ids.json
+validation/*.xlsx
+validation/*.docx
+validation/*.pdf
+validation/*.png
+validation/*.jpg
+validation/.mi-navigator-test.html
+validation/__pycache__/
